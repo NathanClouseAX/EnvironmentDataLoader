@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "entity": "User information",
+  "targetEntity": "SystemUserEntity",
+  "collection": "SystemUsers",
+  "environment": "contoso-test",
+  "environmentUrl": "https://contoso-test.sandbox.operations.dynamics.com",
+  "legalEntity": "USMF",
+  "companySpecific": false,
+  "keyFields": [
+    "UserID"
+  ],
+  "pulledAt": "2026-11-01T10:00:00Z",
+  "elapsedSeconds": 0.5,
+  "recordCount": 1,
+  "truncated": false,
+  "fields": [
+    "UserID",
+    "Email"
+  ],
+  "records": [
+    {
+      "UserID": "alice",
+      "Email": "alice@contoso.com"
+    }
+  ]
+}

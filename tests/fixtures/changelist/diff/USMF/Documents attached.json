@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "entity": "Documents attached",
+  "targetEntity": "DocumentsAttachedEntity",
+  "collection": "DocumentsAttached",
+  "environment": "contoso-gold",
+  "environmentUrl": "https://contoso-gold.sandbox.operations.dynamics.com",
+  "legalEntity": "USMF",
+  "companySpecific": true,
+  "keyFields": [
+    "DocumentId"
+  ],
+  "pulledAt": "2026-11-02T10:00:00Z",
+  "elapsedSeconds": 0.5,
+  "recordCount": 0,
+  "truncated": false,
+  "entityCategory": "Document",
+  "fields": [],
+  "records": []
+}

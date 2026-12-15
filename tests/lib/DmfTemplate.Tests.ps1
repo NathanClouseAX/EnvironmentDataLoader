@@ -1,7 +1,8 @@
 #Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.0' }
 <#
-    Unit tests for lib/DmfTemplate.ps1.  Uses the real resources/010 - System Setup
-    manifest (92 lines, UTF-16) and small fixtures under tests/fixtures/manifests.
+    Unit tests for lib/DmfTemplate.ps1.  Uses a real D365-generated package
+    manifest (tests/fixtures/real-manifest: 92 lines, UTF-16, the original
+    resources/010 - System Setup) and small fixtures under tests/fixtures/manifests.
 #>
 Set-StrictMode -Version Latest
 
@@ -14,7 +15,7 @@ BeforeAll {
     $Script:Version   = 'test'
 
     $fixtures  = Join-Path $repoRoot 'tests\fixtures\manifests'
-    $realPath  = Join-Path $repoRoot 'resources\010 - System Setup\Manifest.xml'
+    $realPath  = Join-Path $repoRoot 'tests\fixtures\real-manifest\Manifest.xml'
     $tempRoot  = Join-Path ([System.IO.Path]::GetTempPath()) ("DmfTemplateTests_" + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $tempRoot -Force | Out-Null
 }

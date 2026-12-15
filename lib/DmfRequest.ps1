@@ -74,6 +74,22 @@ function Get-DmfScriptSetting {
 }
 
 
+function Remove-DmfUrlSecret {
+    <#
+    .SYNOPSIS
+        A URL without its query string, for logs and result files.
+    .DESCRIPTION
+        The package download URL D365 hands back is a blob SAS URL: its query
+        string is a key that grants read access until it expires.  Logs, the
+        console and -PassThru objects get the URL without it.
+    #>
+    param([AllowNull()][AllowEmptyString()][string]$Url)
+    if ([string]::IsNullOrEmpty($Url)) { return $Url }
+    $i = $Url.IndexOf('?')
+    if ($i -lt 0) { return $Url }
+    return $Url.Substring(0, $i) + '?(access key removed)'
+}
+
 function Get-DmfHeaderValue {
     <#
     .SYNOPSIS
@@ -523,7 +539,9 @@ function Invoke-DmfRequest {
     )
 
     Write-Detail "[$Operation] $($Params.Method) $($Params.Uri)"
-    if ($Params['ContentType'] -eq 'application/json' -and $Params['Body']) {
+    # Request bodies (entity lines, status polls) run to pages of JSON per template; show them only when asked.
+    if ($Params['ContentType'] -eq 'application/json' -and $Params['Body'] -and
+        ($VerbosePreference -ne 'SilentlyContinue' -or $DebugPreference -ne 'SilentlyContinue')) {
         Write-Detail "[$Operation] Body: $($Params['Body'])"
     }
 

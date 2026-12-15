@@ -42,6 +42,7 @@
     DmfRequest.ps1  -- Invoke-DmfRequest (REST client with retry)
     DmfAuth.ps1     -- Connect-DmfEnvironment, Get-DmfAuthHeaders, Test-DmfTokenExpiry
     DmfPackage.ps1  -- Get-PackageInfo, Resolve-EntityOrdering, $entityOrdering
+    DmfWorkPath.ps1 -- -WorkPath / DMF_WORKPATH defaults
 
     Per-package execution ordering
     ──────────────────────────────
@@ -77,7 +78,8 @@
     Defaults to the repo-relative 'resources' directory next to this script.
 
 .PARAMETER OutputPath
-    Directory for generated .zip files.  Defaults to $env:TEMP.
+    Directory for generated .zip files.  Defaults to $env:TEMP, or to
+    <WorkPath>\temp when a work path is in effect.
 
 .PARAMETER AuthMode
     How to sign in.  Auto (default): open the default browser when the
@@ -87,8 +89,15 @@
 
 .PARAMETER LogPath
     Path for the run transcript log.  When omitted, a log is auto-generated in
-    OutputPath as DMFImport_<timestamp>.log.  Pass an empty string ('') to
-    suppress transcript logging entirely.
+    OutputPath (or <WorkPath>\logs) as DMFImport_<timestamp>.log.  Pass an
+    empty string ('') to suppress transcript logging entirely.
+
+.PARAMETER WorkPath
+    Working directory for everything this run writes.  Default:
+    $env:DMF_WORKPATH, else none.  When set, -OutputPath defaults to temp\ and
+    the transcript to logs\ under it.  -ResourcesPath is input and keeps its
+    default.  A parameter given explicitly always wins.  Without a work path
+    nothing changes.
 
 .PARAMETER PollIntervalSeconds
     How often (in seconds) to check import status.  Range: 5-300.  Default: 30.
@@ -183,6 +192,8 @@ param(
     [ValidateRange(0, 10)]
     [int]$MaxRetries = 3,
 
+    [string]$WorkPath,
+
     [switch]$Force,
     [switch]$WhatIf,
     [switch]$NoOverwrite,
@@ -209,10 +220,16 @@ $libPath = Join-Path $PSScriptRoot 'lib'
 . (Join-Path $libPath 'DmfAuth.ps1')
 . (Join-Path $libPath 'DmfTemplate.ps1')
 . (Join-Path $libPath 'DmfPackage.ps1')
+. (Join-Path $libPath 'DmfWorkPath.ps1')
 
 # =============================================================================
 #  Pre-flight path validation  (before transcript so errors surface cleanly)
 # =============================================================================
+# -WorkPath, else DMF_WORKPATH: when either is set, the defaults move under it.
+$WorkPath = Get-DmfWorkPath -WorkPath $WorkPath
+if ($WorkPath -and -not $PSBoundParameters.ContainsKey('OutputPath')) {
+    $OutputPath = Get-DmfWorkPathFolder -WorkPath $WorkPath -Kind temp
+}
 # Resolved here rather than in the param block: on Windows PowerShell 5.1
 # $PSScriptRoot is empty while parameter defaults are evaluated when the
 # script is started with a relative path (.\Invoke-BaselineImport.ps1).
@@ -245,7 +262,8 @@ try {
 # =============================================================================
 if (-not $PSBoundParameters.ContainsKey('LogPath')) {
     $ts      = Get-Date -Format 'yyyyMMdd_HHmmss'
-    $LogPath = Join-Path $OutputPath "DMFImport_${ts}.log"
+    $logBase = if ($WorkPath) { Get-DmfWorkPathFolder -WorkPath $WorkPath -Kind logs } else { $OutputPath }
+    $LogPath = Join-Path $logBase "DMFImport_${ts}.log"
 }
 if ($LogPath -ne '') {
     try {
@@ -264,6 +282,7 @@ Write-Info "Tenant       : $TenantId"
 Write-Info "Legal entity : $LegalEntityId"
 Write-Info "Resources    : $ResourcesPath"
 Write-Info "Output       : $OutputPath"
+if ($WorkPath) { Write-Info "Work path    : $WorkPath" }
 if ($Script:TranscriptActive) { Write-Info "Log          : $LogPath" }
 if ($WhatIf)      { Write-Warn 'WhatIf active -- no API calls will be made.' }
 if ($Force)       { Write-Info 'Force        : confirmation prompt suppressed' }

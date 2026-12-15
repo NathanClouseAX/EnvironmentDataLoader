@@ -43,6 +43,7 @@
     DmfOutput.ps1   -- Write-* helpers, Format-Elapsed, Stop-RunTranscript
     DmfRequest.ps1  -- Invoke-DmfRequest (REST client with retry)
     DmfAuth.ps1     -- Connect-DmfEnvironment, Get-DmfAuthHeaders, Test-DmfTokenExpiry
+    DmfWorkPath.ps1 -- -WorkPath / DMF_WORKPATH defaults
 
 .PARAMETER EnvironmentUrl
     Base URL of the D365 F&O environment (no trailing slash).
@@ -72,8 +73,15 @@
 
 .PARAMETER LogPath
     Path for the run transcript log.  When omitted, a log is auto-generated in
-    UploadPath as DMFUpload_<timestamp>.log.  Pass an empty string ('') to
-    suppress transcript logging entirely.
+    UploadPath (or <WorkPath>\logs) as DMFUpload_<timestamp>.log.  Pass an
+    empty string ('') to suppress transcript logging entirely.
+
+.PARAMETER WorkPath
+    Working directory for everything this run writes.  Default:
+    $env:DMF_WORKPATH, else none.  When set, the transcript defaults to logs\
+    under it instead of sitting next to the uploads.  -UploadPath is still
+    required.  A parameter given explicitly always wins.  Without a work path
+    nothing changes.
 
 .PARAMETER PollIntervalSeconds
     How often (in seconds) to check import status.  Range: 5-300.  Default: 30.
@@ -166,6 +174,8 @@ param(
     [ValidateRange(0, 10)]
     [int]$MaxRetries = 3,
 
+    [string]$WorkPath,
+
     [switch]$Force,
     [switch]$WhatIf,
     [switch]$NoOverwrite,
@@ -190,6 +200,7 @@ $libPath = Join-Path $PSScriptRoot 'lib'
 . (Join-Path $libPath 'DmfRequest.ps1')
 . (Join-Path $libPath 'DmfAuth.ps1')
 . (Join-Path $libPath 'DmfZip.ps1')
+. (Join-Path $libPath 'DmfWorkPath.ps1')
 
 # =============================================================================
 #  Pre-flight path validation  (before transcript so errors surface cleanly)
@@ -197,6 +208,8 @@ $libPath = Join-Path $PSScriptRoot 'lib'
 if (-not (Test-Path $UploadPath -PathType Container)) {
     throw "Upload path not found: '$UploadPath'"
 }
+# -WorkPath, else DMF_WORKPATH: when either is set, the log moves under it.
+$WorkPath = Get-DmfWorkPath -WorkPath $WorkPath
 
 # =============================================================================
 #  Script-level constants  (consumed by lib functions via $Script: scope)
@@ -217,7 +230,8 @@ try {
 # =============================================================================
 if (-not $PSBoundParameters.ContainsKey('LogPath')) {
     $ts      = Get-Date -Format 'yyyyMMdd_HHmmss'
-    $LogPath = Join-Path $UploadPath "DMFUpload_${ts}.log"
+    $logBase = if ($WorkPath) { Get-DmfWorkPathFolder -WorkPath $WorkPath -Kind logs } else { $UploadPath }
+    $LogPath = Join-Path $logBase "DMFUpload_${ts}.log"
 }
 if ($LogPath -ne '') {
     try {
@@ -235,6 +249,7 @@ Write-Info "Environment  : $EnvironmentUrl"
 Write-Info "Tenant       : $TenantId"
 Write-Info "Legal entity : $LegalEntityId"
 Write-Info "Upload from  : $UploadPath"
+if ($WorkPath) { Write-Info "Work path    : $WorkPath" }
 if ($Script:TranscriptActive) { Write-Info "Log          : $LogPath" }
 if ($WhatIf)      { Write-Warn 'WhatIf active -- no API calls will be made.' }
 if ($Force)       { Write-Info 'Force        : confirmation prompt suppressed' }

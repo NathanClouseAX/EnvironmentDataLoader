@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "entity": "Customers V3",
+  "targetEntity": "CustCustomerV3Entity",
+  "collection": "CustomersV3",
+  "environment": "contoso-test",
+  "environmentUrl": "https://contoso-test.sandbox.operations.dynamics.com",
+  "legalEntity": "USMF",
+  "companySpecific": true,
+  "keyFields": [
+    "dataAreaId",
+    "CustomerAccount"
+  ],
+  "pulledAt": "2026-11-01T10:00:00Z",
+  "elapsedSeconds": 0.5,
+  "recordCount": 1,
+  "truncated": false,
+  "entityCategory": "Master",
+  "fields": [
+    "dataAreaId",
+    "CustomerAccount",
+    "OrganizationName"
+  ],
+  "records": [
+    {
+      "dataAreaId": "usmf",
+      "CustomerAccount": "US-001",
+      "OrganizationName": "Contoso Retail San Diego"
+    }
+  ]
+}

@@ -2,7 +2,7 @@
     "schemaVersion":  1,
     "templateId":  "150 - Fixed assets",
     "description":  "Fixed assets",
-    "capturedFrom":  "https://nclouse-prod.operations.dynamics.com",
+    "capturedFrom":  "https://contoso-prod.operations.dynamics.com",
     "capturedAt":  "2026-09-05T17:43:19Z",
     "capturedBy":  "Export-TemplateDefinition.ps1 1.0",
     "lines":  [
@@ -133,7 +133,7 @@
                       "entityCategory":  "Reference"
                   },
                   {
-                      "entity":  "Fixed assets",
+                      "entity":  "Fixed assets V2 entity",
                       "sysModule":  "FixedAssets",
                       "tags":  "Fixed assets",
                       "entityCategory":  "Master"

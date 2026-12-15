@@ -2,7 +2,7 @@
     "schemaVersion":  1,
     "templateId":  "140 - Accounts receivable",
     "description":  "Accounts receivable",
-    "capturedFrom":  "https://nclouse-prod.operations.dynamics.com",
+    "capturedFrom":  "https://contoso-prod.operations.dynamics.com",
     "capturedAt":  "2026-09-05T17:43:19Z",
     "capturedBy":  "Export-TemplateDefinition.ps1 1.0",
     "lines":  [

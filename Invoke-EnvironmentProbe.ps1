@@ -41,6 +41,7 @@
     DmfOutput.ps1   -- Write-* helpers, Format-Elapsed, Stop-RunTranscript
     DmfRequest.ps1  -- Invoke-DmfRequest (retry + throttling), Get-DmfRetryAfterSeconds
     DmfAuth.ps1     -- Connect-DmfEnvironment (device code + offline_access), Get-DmfAuthHeaders
+    DmfWorkPath.ps1 -- -WorkPath / DMF_WORKPATH defaults
 
 .PARAMETER EnvironmentUrl
     Base URL of the D365 F&O environment, e.g. https://contoso.operations.dynamics.com
@@ -70,7 +71,8 @@
     Number of rows to sample per probe (1-50).  Default: 5.
 
 .PARAMETER OutputPath
-    Directory for the JSON and Markdown result files.  Default: $env:TEMP.
+    Directory for the JSON and Markdown result files.  Default: $env:TEMP, or
+    <WorkPath>\reports when a work path is in effect.
     Pass '' to skip writing files (console only).
 
 .PARAMETER AuthMode
@@ -80,8 +82,15 @@
     any browser (for SSH sessions and servers without a browser).
 
 .PARAMETER LogPath
-    Transcript path.  Auto-generated under -OutputPath (or $env:TEMP) when
-    omitted; pass '' to suppress.
+    Transcript path.  Auto-generated under -OutputPath (or $env:TEMP when
+    -OutputPath is ''; <WorkPath>\logs with a work path) when omitted; pass ''
+    to suppress.
+
+.PARAMETER WorkPath
+    Working directory for everything this run writes.  Default:
+    $env:DMF_WORKPATH, else none.  When set, -OutputPath defaults to reports\
+    and the transcript to logs\ under it.  A parameter given explicitly always
+    wins.  Without a work path nothing changes.
 
 .PARAMETER MaxRetries
     Retry limit for transient REST failures.  Default 1 -- a probe should
@@ -157,6 +166,8 @@ param(
     [ValidateRange(0, 10)]
     [int]$MaxRetries = 1,
 
+    [string]$WorkPath,
+
     [switch]$WhatIf,
     [switch]$PassThru
 )
@@ -176,10 +187,16 @@ $libPath = Join-Path $PSScriptRoot 'lib'
 . (Join-Path $libPath 'DmfOutput.ps1')
 . (Join-Path $libPath 'DmfRequest.ps1')
 . (Join-Path $libPath 'DmfAuth.ps1')
+. (Join-Path $libPath 'DmfWorkPath.ps1')
 
 # =============================================================================
 #  Pre-flight validation
 # =============================================================================
+# -WorkPath, else DMF_WORKPATH: when either is set, the defaults move under it.
+$WorkPath = Get-DmfWorkPath -WorkPath $WorkPath
+if ($WorkPath -and -not $PSBoundParameters.ContainsKey('OutputPath')) {
+    $OutputPath = Get-DmfWorkPathFolder -WorkPath $WorkPath -Kind reports
+}
 if ($OutputPath -ne '' -and -not (Test-Path $OutputPath -PathType Container)) {
     New-Item -ItemType Directory -Path $OutputPath -Force | Out-Null
 }
@@ -383,7 +400,7 @@ $scriptStart = Get-Date
 $ts          = Get-Date -Format 'yyyyMMdd_HHmmss'
 $baseUrl     = $EnvironmentUrl.TrimEnd('/')
 $envName     = Get-EnvironmentNameFromUrl -Url $baseUrl
-$logBase     = if ($OutputPath -ne '') { $OutputPath } else { $env:TEMP }
+$logBase     = if ($WorkPath) { Get-DmfWorkPathFolder -WorkPath $WorkPath -Kind logs } elseif ($OutputPath -ne '') { $OutputPath } else { $env:TEMP }
 
 if (-not $PSBoundParameters.ContainsKey('LogPath')) {
     $LogPath = Join-Path $logBase "EnvironmentProbes_${envName}_${ts}.log"
@@ -406,6 +423,7 @@ Write-Info "Entities     : shared=$SharedEntity  company=$CompanyEntity  collect
 Write-Info "Language     : $Language"
 Write-Info "Sample size  : $SampleSize"
 Write-Info "Output       : $(if ($OutputPath -ne '') { $OutputPath } else { '(console only)' })"
+if ($WorkPath) { Write-Info "Work path    : $WorkPath" }
 if ($LogPath -ne '') { Write-Info "Log          : $LogPath" }
 
 # =============================================================================

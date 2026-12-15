@@ -2,7 +2,7 @@
     "schemaVersion":  1,
     "templateId":  "Supply chain management",
     "description":  "Supply chain management",
-    "capturedFrom":  "https://nclouse-prod.operations.dynamics.com",
+    "capturedFrom":  "https://contoso-prod.operations.dynamics.com",
     "capturedAt":  "2026-09-05T17:43:19Z",
     "capturedBy":  "Export-TemplateDefinition.ps1 1.0",
     "lines":  [
@@ -661,7 +661,7 @@
                       "entityCategory":  "Master"
                   },
                   {
-                      "entity":  "Colors",
+                      "entity":  "Product color entity",
                       "sysModule":  "ProductInformationManagement",
                       "tags":  "Product variants",
                       "entityCategory":  "Master"
@@ -949,7 +949,7 @@
                       "entityCategory":  "Reference"
                   },
                   {
-                      "entity":  "Tracking number groups",
+                      "entity":  "Tracking number groups V2 entity",
                       "sysModule":  "InventoryAndWarehouseManagement",
                       "tags":  "Group setup",
                       "entityCategory":  "Master"
@@ -997,7 +997,7 @@
                       "entityCategory":  "Master"
                   },
                   {
-                      "entity":  "Product color group lines",
+                      "entity":  "Product color group v2",
                       "sysModule":  "ProductInformationManagement",
                       "tags":  "Color assignments",
                       "entityCategory":  "Master"
@@ -1093,13 +1093,13 @@
                       "entityCategory":  "Master"
                   },
                   {
-                      "entity":  "Product size group lines",
+                      "entity":  "Product size group lines v2",
                       "sysModule":  "ProductInformationManagement",
                       "tags":  "Size Assignments",
                       "entityCategory":  "Master"
                   },
                   {
-                      "entity":  "Product style group lines",
+                      "entity":  "Product style group lines v2",
                       "sysModule":  "ProductInformationManagement",
                       "tags":  "Style Assignments",
                       "entityCategory":  "Master"

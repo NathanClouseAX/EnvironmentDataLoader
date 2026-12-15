@@ -36,6 +36,7 @@
     DmfOutput.ps1   -- Write-* helpers, Format-Elapsed, Stop-RunTranscript
     DmfRequest.ps1  -- Invoke-DmfRequest (REST client with retry)
     DmfAuth.ps1     -- Connect-DmfEnvironment, Get-DmfAuthHeaders, Test-DmfTokenExpiry
+    DmfWorkPath.ps1 -- -WorkPath / DMF_WORKPATH defaults
 
 .PARAMETER EnvironmentUrl
     Base URL of the D365 F&O environment (no trailing slash).
@@ -56,7 +57,8 @@
 
 .PARAMETER DownloadPath
     Directory to save the downloaded export .zip files.
-    Defaults to $env:TEMP.  Pass an empty string ('') to skip downloading.
+    Defaults to $env:TEMP, or to <WorkPath>\downloads\<environment> when a
+    work path is in effect.  Pass an empty string ('') to skip downloading.
 
 .PARAMETER AuthMode
     How to sign in.  Auto (default): open the default browser when the
@@ -66,8 +68,16 @@
 
 .PARAMETER LogPath
     Path for the run transcript log.  When omitted, a log is auto-generated in
-    DownloadPath (or $env:TEMP) as DMFExport_<timestamp>.log.
+    DownloadPath (or $env:TEMP when DownloadPath is '') as
+    DMFExport_<timestamp>.log; with a work path, in <WorkPath>\logs.
     Pass an empty string ('') to suppress transcript logging entirely.
+
+.PARAMETER WorkPath
+    Working directory for everything this run writes.  Default:
+    $env:DMF_WORKPATH, else none.  When set, -DownloadPath defaults to
+    downloads\<environment> (the first label of the environment's host name)
+    and the transcript to logs\ under it.  A parameter given explicitly always
+    wins.  Without a work path nothing changes.
 
 .PARAMETER PollIntervalSeconds
     How often (in seconds) to check export status.  Range: 5-300.  Default: 30.
@@ -154,6 +164,8 @@ param(
     [ValidateRange(0, 10)]
     [int]$MaxRetries = 3,
 
+    [string]$WorkPath,
+
     [switch]$Force,
     [switch]$WhatIf,
     [switch]$PassThru
@@ -174,10 +186,17 @@ $libPath = Join-Path $PSScriptRoot 'lib'
 . (Join-Path $libPath 'DmfOutput.ps1')
 . (Join-Path $libPath 'DmfRequest.ps1')
 . (Join-Path $libPath 'DmfAuth.ps1')
+. (Join-Path $libPath 'DmfWorkPath.ps1')
 
 # =============================================================================
 #  Pre-flight path validation  (before transcript so errors surface cleanly)
 # =============================================================================
+# -WorkPath, else DMF_WORKPATH: when either is set, the defaults move under it.
+$WorkPath = Get-DmfWorkPath -WorkPath $WorkPath
+if ($WorkPath -and -not $PSBoundParameters.ContainsKey('DownloadPath')) {
+    $DownloadPath = Join-Path (Get-DmfWorkPathFolder -WorkPath $WorkPath -Kind downloads) (Get-DmfEnvironmentName -EnvironmentUrl $EnvironmentUrl)
+}
+
 # The download folder is output: create it rather than demanding it exists.
 if ($DownloadPath -ne '' -and -not (Test-Path $DownloadPath -PathType Container)) {
     if ($WhatIf) { Write-Host "Download path '$DownloadPath' does not exist; it would be created." -ForegroundColor Yellow }
@@ -200,7 +219,7 @@ try {
 # =============================================================================
 #  1.  Transcript startup
 # =============================================================================
-$logBase = if ($DownloadPath -ne '') { $DownloadPath } else { $env:TEMP }
+$logBase = if ($WorkPath) { Get-DmfWorkPathFolder -WorkPath $WorkPath -Kind logs } elseif ($DownloadPath -ne '') { $DownloadPath } else { $env:TEMP }
 if (-not $PSBoundParameters.ContainsKey('LogPath')) {
     $ts      = Get-Date -Format 'yyyyMMdd_HHmmss'
     $LogPath = Join-Path $logBase "DMFExport_${ts}.log"
@@ -222,6 +241,7 @@ Write-Info "Tenant       : $TenantId"
 Write-Info "Legal entity : $LegalEntityId"
 if ($DownloadPath -ne '') { Write-Info "Download to  : $DownloadPath" }
 else                      { Write-Info 'Download     : disabled' }
+if ($WorkPath) { Write-Info "Work path    : $WorkPath" }
 if ($Script:TranscriptActive) { Write-Info "Log          : $LogPath" }
 if ($WhatIf) { Write-Warn 'WhatIf active -- no export jobs will be submitted.' }
 if ($Force)  { Write-Info 'Force        : confirmation prompt suppressed' }
@@ -612,9 +632,11 @@ foreach ($tmpl in $selectedTemplates) {
 
             $downloadUrl = $urlResp.value
             if (-not [string]::IsNullOrWhiteSpace($downloadUrl)) {
-                $tmplResult.DownloadUrl = $downloadUrl
+                # The URL carries a read key until it expires.  Keep it in full only when the URL is the
+                # result (-DownloadPath ''); otherwise logs and -PassThru get it without the key.
+                $tmplResult.DownloadUrl = if ($DownloadPath -eq '') { $downloadUrl } else { Remove-DmfUrlSecret -Url $downloadUrl }
                 Write-Info 'Download URL retrieved.'
-                Write-Detail $downloadUrl
+                Write-Detail (Remove-DmfUrlSecret -Url $downloadUrl)
 
                 # ── d. Download package ───────────────────────────────────────
                 if ($DownloadPath -ne '') {

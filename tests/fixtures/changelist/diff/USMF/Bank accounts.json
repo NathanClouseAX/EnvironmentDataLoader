@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "entity": "Bank accounts",
+  "targetEntity": "BankAccountEntity",
+  "collection": "BankAccounts",
+  "environment": "contoso-gold",
+  "environmentUrl": "https://contoso-gold.sandbox.operations.dynamics.com",
+  "legalEntity": "USMF",
+  "companySpecific": true,
+  "keyFields": [
+    "dataAreaId",
+    "BankAccountId"
+  ],
+  "pulledAt": "2026-11-02T10:00:00Z",
+  "elapsedSeconds": 0.5,
+  "recordCount": 2,
+  "truncated": false,
+  "fields": [
+    "dataAreaId",
+    "BankAccountId",
+    "Name",
+    "BankAccountNumber",
+    "IBAN",
+    "SWIFTCode",
+    "RoutingNumber"
+  ],
+  "records": [
+    {
+      "dataAreaId": "usmf",
+      "BankAccountId": "USMF OPER",
+      "Name": "Operating account",
+      "BankAccountNumber": "9876543210",
+      "IBAN": "",
+      "SWIFTCode": "",
+      "RoutingNumber": "123456789"
+    },
+    {
+      "dataAreaId": "usmf",
+      "BankAccountId": "USMF EUR",
+      "Name": "Euro account",
+      "BankAccountNumber": "4444333322",
+      "IBAN": "GB29NWBK60161331926819",
+      "SWIFTCode": "NWBKGB2L",
+      "RoutingNumber": "Q7Z"
+    }
+  ]
+}

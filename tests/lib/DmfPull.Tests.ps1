@@ -135,3 +135,40 @@ Describe 'Run index' {
         $k.entities['Workflow notes']['status'] | Should -Be 'NotPublic'
     }
 }
+
+Describe 'Snapshot source' {
+    BeforeAll {
+        $newIndex = {
+            param([string[]]$Sources)
+            $i = Read-DmfPullIndex -Folder (Join-Path $tempRoot 'no-such-folder')
+            $n = 0
+            foreach ($s in $Sources) {
+                $n++
+                Set-DmfPullIndexEntry -Index $i -EntityName "E$n" -Status 'Pulled' -File "E$n.json" -RecordCount 1
+                if ($s) { $i.entities["E$n"]['source'] = $s }
+            }
+            return $i
+        }
+    }
+    It 'tells converted DMF packages, OData pulls, a mix and an empty folder apart' {
+        Get-DmfPullSource -Index (& $newIndex @())                          | Should -BeNullOrEmpty
+        Get-DmfPullSource -Index (& $newIndex @('dmf-package', 'dmf-package')) | Should -Be 'dmf-package'
+        Get-DmfPullSource -Index (& $newIndex @('', ''))                    | Should -Be 'odata'
+        Get-DmfPullSource -Index (& $newIndex @('dmf-package', ''))         | Should -Be 'mixed'
+    }
+    It 'stops writing one kind into a folder of the other, and allows the same kind or an empty folder' {
+        $dmf = & $newIndex @('dmf-package')
+        { Assert-DmfPullSource -Index $dmf -Folder 'C:\x' -Source 'odata' -PathParameter '-DataPath' } | Should -Throw '*converted DMF packages*-DataPath*'
+        { Assert-DmfPullSource -Index $dmf -Folder 'C:\x' -Source 'dmf-package' -PathParameter '-OutPath' } | Should -Not -Throw
+        { Assert-DmfPullSource -Index (& $newIndex @('')) -Folder 'C:\x' -Source 'dmf-package' -PathParameter '-OutPath' } | Should -Throw '*OData pulls*-OutPath*'
+        { Assert-DmfPullSource -Index (& $newIndex @()) -Folder 'C:\x' -Source 'odata' -PathParameter '-DataPath' } | Should -Not -Throw
+    }
+}
+
+Describe 'Test-DmfEntityDisabledError' {
+    It 'recognises the read error of an entity whose configuration key is off' {
+        Test-DmfEntityDisabledError -Message '[pull X (page 1)] HTTP 400: An error has occurred. -- Stack trace: An empty SQL statement descriptor list has been encountered.' | Should -BeTrue
+        Test-DmfEntityDisabledError -Message 'HTTP 400: An error has occurred.' | Should -BeFalse
+        Test-DmfEntityDisabledError -Message '' | Should -BeFalse
+    }
+}

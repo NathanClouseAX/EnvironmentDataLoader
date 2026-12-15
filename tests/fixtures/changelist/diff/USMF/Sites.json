@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "entity": "Sites",
+  "targetEntity": "InventSiteEntity",
+  "collection": "Sites",
+  "environment": "contoso-gold",
+  "environmentUrl": "https://contoso-gold.sandbox.operations.dynamics.com",
+  "legalEntity": "USMF",
+  "companySpecific": true,
+  "keyFields": [
+    "dataAreaId",
+    "SiteId"
+  ],
+  "pulledAt": "2026-11-02T10:00:00Z",
+  "elapsedSeconds": 0.5,
+  "recordCount": 1,
+  "truncated": false,
+  "fields": [
+    "dataAreaId",
+    "SiteId",
+    "SiteName"
+  ],
+  "records": [
+    {
+      "dataAreaId": "usmf",
+      "SiteId": "1",
+      "SiteName": "Main"
+    }
+  ]
+}

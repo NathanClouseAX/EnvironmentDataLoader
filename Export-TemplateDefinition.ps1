@@ -38,6 +38,7 @@
     DmfOData.ps1     -- Get-DmfODataAll, New-DmfODataUri
     DmfTemplate.ps1  -- New-DmfManifestDocument, Write-DmfManifest, sidecar helpers
     DmfMetadata.ps1  -- Resolve-DmfEntity, entity-map.json
+    DmfWorkPath.ps1  -- -WorkPath / DMF_WORKPATH defaults
 
 .PARAMETER EnvironmentUrl
     D365 base URL, e.g. https://contoso.operations.dynamics.com
@@ -54,7 +55,9 @@
 
 .PARAMETER ResourcesPath
     Root under which <TemplateId>/ folders are written and where
-    entity-map.json lives.  Default: ./resources
+    entity-map.json lives.  Default: ./resources, or <WorkPath>\resources
+    (seeded from ./resources on first use) when a work path is in effect, so
+    captures and entity-map.json updates stay out of the repo.
 
 .PARAMETER SeedFromPath
     One or more folders to scan recursively for Manifest.xml files
@@ -83,7 +86,14 @@
     any browser (for SSH sessions and servers without a browser).
 
 .PARAMETER LogPath
-    Transcript path; auto-generated under $env:TEMP when omitted; '' suppresses.
+    Transcript path; auto-generated under $env:TEMP (or <WorkPath>\logs) when
+    omitted; '' suppresses.
+
+.PARAMETER WorkPath
+    Working directory for everything this run writes.  Default:
+    $env:DMF_WORKPATH, else none.  When set, -ResourcesPath defaults to
+    resources\ and the transcript to logs\ under it.  A parameter given
+    explicitly always wins.  Without a work path nothing changes.
 
 .PARAMETER MaxRetries
     Retry limit for transient REST failures (0-10).  Default 3.
@@ -141,6 +151,8 @@ param(
     [ValidateRange(0, 10)]
     [int]$MaxRetries = 3,
 
+    [string]$WorkPath,
+
     [switch]$WhatIf,
     [switch]$PassThru
 )
@@ -163,6 +175,7 @@ $libPath = Join-Path $PSScriptRoot 'lib'
 . (Join-Path $libPath 'DmfOData.ps1')
 . (Join-Path $libPath 'DmfTemplate.ps1')
 . (Join-Path $libPath 'DmfMetadata.ps1')
+. (Join-Path $libPath 'DmfWorkPath.ps1')
 
 # =============================================================================
 #  Pre-flight validation
@@ -170,9 +183,14 @@ $libPath = Join-Path $PSScriptRoot 'lib'
 if ($All -and $TemplateName) {
     throw '-All and -TemplateName are mutually exclusive.'
 }
+# -WorkPath, else DMF_WORKPATH: when either is set, the defaults move under it.
+$WorkPath = Get-DmfWorkPath -WorkPath $WorkPath
 # Resolved here, not in the param block: on PS 5.1 $PSScriptRoot is empty
 # while defaults are evaluated for a script started with a relative path.
-if (-not $ResourcesPath) { $ResourcesPath = Join-Path $PSScriptRoot 'resources' }
+if (-not $ResourcesPath) {
+    $ResourcesPath = if ($WorkPath) { Initialize-DmfWorkResources -WorkPath $WorkPath -SourcePath (Join-Path $PSScriptRoot 'resources') -WhatIf:$WhatIf }
+                     else { Join-Path $PSScriptRoot 'resources' }
+}
 if (-not (Test-Path -LiteralPath $ResourcesPath -PathType Container)) {
     if ($WhatIf) { Write-Host "Resources path '$ResourcesPath' does not exist; it would be created." }
     else { New-Item -ItemType Directory -Path $ResourcesPath -Force | Out-Null }
@@ -196,7 +214,8 @@ try {
 #  1.  Transcript + banner
 # =============================================================================
 $ts = Get-Date -Format 'yyyyMMdd_HHmmss'
-if (-not $PSBoundParameters.ContainsKey('LogPath')) { $LogPath = Join-Path $env:TEMP "DMFTemplateCapture_${ts}.log" }
+$logBase = if ($WorkPath) { Get-DmfWorkPathFolder -WorkPath $WorkPath -Kind logs } else { $env:TEMP }
+if (-not $PSBoundParameters.ContainsKey('LogPath')) { $LogPath = Join-Path $logBase "DMFTemplateCapture_${ts}.log" }
 if ($LogPath -ne '' -and -not $WhatIf) {
     try { Start-Transcript -Path $LogPath -Force | Out-Null; $Script:TranscriptActive = $true } catch {}
 }
@@ -207,6 +226,7 @@ Write-Info "Environment  : $EnvironmentUrl"
 Write-Info "Tenant       : $TenantId"
 Write-Info "Resources    : $ResourcesPath"
 if ($SeedFromPath) { Write-Info "Seed from    : $($SeedFromPath -join ', ')" }
+if ($WorkPath) { Write-Info "Work path    : $WorkPath" }
 if ($Script:TranscriptActive) { Write-Info "Log          : $LogPath" }
 if ($WhatIf) { Write-Warn 'WhatIf active -- nothing will be written.' }
 if ($Force)  { Write-Info 'Force        : existing template folders will be overwritten' }

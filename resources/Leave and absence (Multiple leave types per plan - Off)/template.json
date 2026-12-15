@@ -2,7 +2,7 @@
     "schemaVersion":  1,
     "templateId":  "Leave and absence (Multiple leave types per plan - Off)",
     "description":  "Multiple leave types per plan - Off",
-    "capturedFrom":  "https://nclouse-prod.operations.dynamics.com",
+    "capturedFrom":  "https://contoso-prod.operations.dynamics.com",
     "capturedAt":  "2026-09-05T17:43:19Z",
     "capturedBy":  "Export-TemplateDefinition.ps1 1.0",
     "lines":  [
@@ -25,13 +25,13 @@
                       "entityCategory":  "Reference"
                   },
                   {
-                      "entity":  "Leave and absence plan",
+                      "entity":  "Leave and absence plan V2",
                       "sysModule":  "HRM",
                       "tags":  "Leave and absence",
                       "entityCategory":  "Master"
                   },
                   {
-                      "entity":  "Leave and absence enrollment",
+                      "entity":  "Leave and absence enrollment V2",
                       "sysModule":  "HRM",
                       "tags":  "Leave and absence",
                       "entityCategory":  "Master"
@@ -43,13 +43,13 @@
                       "entityCategory":  "Document"
                   },
                   {
-                      "entity":  "Leave time off request",
+                      "entity":  "Leave time off request V2",
                       "sysModule":  "HRM",
                       "tags":  "Leave and absence",
                       "entityCategory":  "Document"
                   },
                   {
-                      "entity":  "Leave and absence bank transaction",
+                      "entity":  "Leave and absence bank transaction V2",
                       "sysModule":  "HRM",
                       "tags":  "Leave and absence",
                       "entityCategory":  "Transaction"

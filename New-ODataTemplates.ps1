@@ -29,7 +29,9 @@
 
 .PARAMETER ResourcesPath
     Folder holding the template folders, entity-catalog.json and
-    entity-alternates.json.  Defaults to the repo-relative 'resources'.
+    entity-alternates.json.  Defaults to the repo-relative 'resources', or to
+    <WorkPath>\resources (seeded from it on first use) when a work path is in
+    effect, so the generated folders stay out of the repo.
 
 .PARAMETER CatalogPath
     Explicit path to entity-catalog.json.  Defaults to ResourcesPath.
@@ -49,7 +51,14 @@
     reported as Skipped-Exists.
 
 .PARAMETER LogPath
-    Transcript path.  Auto-generated in $env:TEMP when omitted; '' suppresses.
+    Transcript path.  Auto-generated in $env:TEMP (or <WorkPath>\logs) when
+    omitted; '' suppresses.
+
+.PARAMETER WorkPath
+    Working directory for everything this run writes.  Default:
+    $env:DMF_WORKPATH, else none.  When set, -ResourcesPath defaults to
+    resources\ and the transcript to logs\ under it.  A parameter given
+    explicitly always wins.  Without a work path nothing changes.
 
 .PARAMETER WhatIf
     Report what would be generated without writing anything.
@@ -79,6 +88,7 @@ param(
 
     [switch]$Force,
     [string]$LogPath,
+    [string]$WorkPath,
     [switch]$WhatIf,
     [switch]$PassThru
 )
@@ -93,6 +103,7 @@ $libPath = Join-Path $PSScriptRoot 'lib'
 . (Join-Path $libPath 'DmfOutput.ps1')
 . (Join-Path $libPath 'DmfTemplate.ps1')
 . (Join-Path $libPath 'DmfEntityCatalog.ps1')
+. (Join-Path $libPath 'DmfWorkPath.ps1')
 
 $Script:Version   = '1.0'
 $Script:LineWidth = 120
@@ -102,7 +113,12 @@ trap { if (Get-Command Stop-RunTranscript -ErrorAction SilentlyContinue) { Stop-
 # =============================================================================
 #  1.  Paths and inputs
 # =============================================================================
-if (-not $ResourcesPath)  { $ResourcesPath  = Join-Path $PSScriptRoot 'resources' }
+# -WorkPath, else DMF_WORKPATH: when either is set, the defaults move under it.
+$WorkPath = Get-DmfWorkPath -WorkPath $WorkPath
+if (-not $ResourcesPath) {
+    $ResourcesPath = if ($WorkPath) { Initialize-DmfWorkResources -WorkPath $WorkPath -SourcePath (Join-Path $PSScriptRoot 'resources') -WhatIf:$WhatIf }
+                     else { Join-Path $PSScriptRoot 'resources' }
+}
 if (-not $CatalogPath)    { $CatalogPath    = Join-Path $ResourcesPath 'entity-catalog.json' }
 if (-not $AlternatesPath) { $AlternatesPath = Join-Path $ResourcesPath 'entity-alternates.json' }
 
@@ -111,7 +127,8 @@ if (-not (Test-Path -LiteralPath $ResourcesPath -PathType Container)) {
 }
 
 $stamp = Get-Date -Format 'yyyyMMdd_HHmmss'
-if (-not $PSBoundParameters.ContainsKey('LogPath')) { $LogPath = Join-Path $env:TEMP "DMFODataTemplates_$stamp.log" }
+$logBase = if ($WorkPath) { Get-DmfWorkPathFolder -WorkPath $WorkPath -Kind logs } else { $env:TEMP }
+if (-not $PSBoundParameters.ContainsKey('LogPath')) { $LogPath = Join-Path $logBase "DMFODataTemplates_$stamp.log" }
 if ($LogPath) {
     try { Start-Transcript -Path $LogPath -Force | Out-Null; $Script:TranscriptActive = $true } catch {}
 }
@@ -119,6 +136,7 @@ if ($LogPath) {
 Write-Banner -DryRun:$WhatIf -Title 'D365 F&O OData Template Generator'
 Write-Info "Resources : $ResourcesPath"
 Write-Info "Catalog   : $CatalogPath"
+if ($WorkPath) { Write-Info "Work path : $WorkPath" }
 if ($WhatIf) { Write-Warn 'WhatIf active -- nothing will be written.' }
 
 $catalogDocument = Get-DmfEntityCatalog -Path $CatalogPath

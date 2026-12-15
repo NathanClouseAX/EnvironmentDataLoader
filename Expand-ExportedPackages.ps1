@@ -49,6 +49,11 @@
     Delete and re-extract the destination folder if it already exists.
     Without this switch, packages whose destination folder exists are skipped.
 
+.PARAMETER WorkPath
+    Accepted for consistency with the other scripts (default:
+    $env:DMF_WORKPATH) and shown in the header.  It moves nothing: this
+    script writes only under -DestinationPath and keeps no log.
+
 .PARAMETER WhatIf
     Show what would be extracted without creating any folders or files.
 
@@ -88,6 +93,8 @@ param(
 
     [string]$PackageName,
 
+    [string]$WorkPath,
+
     [switch]$Force,
     [switch]$WhatIf,
     [switch]$PassThru
@@ -104,10 +111,14 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $libPath = Join-Path $PSScriptRoot 'lib'
 . (Join-Path $libPath 'DmfOutput.ps1')
 . (Join-Path $libPath 'DmfZip.ps1')
+. (Join-Path $libPath 'DmfWorkPath.ps1')
 
 # =============================================================================
 #  Pre-flight path validation
 # =============================================================================
+# Shown only: every path this script writes is given explicitly.
+$WorkPath = Get-DmfWorkPath -WorkPath $WorkPath
+
 if (-not (Test-Path $SourcePath -PathType Container)) {
     throw "Source path not found: '$SourcePath'"
 }
@@ -142,6 +153,7 @@ Write-Banner -DryRun:$WhatIf -Title 'D365 F&O Package Extractor'
 Write-Host ''
 Write-Info "Source       : $SourcePath"
 Write-Info "Destination  : $DestinationPath"
+if ($WorkPath) { Write-Info "Work path    : $WorkPath" }
 if ($WhatIf) { Write-Warn 'WhatIf active -- no files will be written.' }
 if ($Force)  { Write-Info 'Force        : existing destination folders will be overwritten' }
 

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "entity": "User information",
+  "targetEntity": "SystemUserEntity",
+  "collection": "SystemUsers",
+  "environment": "contoso-gold",
+  "environmentUrl": "https://contoso-gold.sandbox.operations.dynamics.com",
+  "legalEntity": "USMF",
+  "companySpecific": false,
+  "keyFields": [
+    "UserID"
+  ],
+  "pulledAt": "2026-11-02T10:00:00Z",
+  "elapsedSeconds": 0.5,
+  "recordCount": 2,
+  "truncated": false,
+  "fields": [
+    "UserID",
+    "Email"
+  ],
+  "records": [
+    {
+      "UserID": "alice",
+      "Email": "alice.changed@contoso.com"
+    },
+    {
+      "UserID": "bob",
+      "Email": "bob@contoso.com"
+    }
+  ]
+}

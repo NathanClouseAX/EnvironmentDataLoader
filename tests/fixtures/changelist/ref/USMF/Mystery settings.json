@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "entity": "Mystery settings",
+  "targetEntity": "MysterySettingsEntity",
+  "collection": "MysterySettings",
+  "environment": "contoso-test",
+  "environmentUrl": "https://contoso-test.sandbox.operations.dynamics.com",
+  "legalEntity": "USMF",
+  "companySpecific": true,
+  "keyFields": [
+    "SettingId"
+  ],
+  "pulledAt": "2026-11-01T10:00:00Z",
+  "elapsedSeconds": 0.5,
+  "recordCount": 1,
+  "truncated": false,
+  "fields": [
+    "SettingId",
+    "Value"
+  ],
+  "records": [
+    {
+      "SettingId": "A",
+      "Value": "1"
+    }
+  ]
+}

@@ -8,7 +8,7 @@ A **custom package** is a folder under `resources/` that you author and maintain
 
 ## 1. Decide what goes in
 
-**Entities.**  Open *Data management → Data entities* in D365.  The manifest uses the **entity label** shown in the *Entity name* column (for example `Sales order headers V2`); the *Target entity* column is the AOT name (`SalesOrderHeaderV2Entity`) and is optional in the manifest, but worth adding because it lets the OData path skip the label lookup.  Entity labels are language-specific; write them in the language your environment runs the Data management workspace in.
+**Entities.**  Open *Data management → Data entities* in D365.  The manifest uses the **entity label** shown in the *Entity name* column (for example `Sales order headers V4`); the *Target entity* column is the AOT name (`SalesOrderHeaderV4Entity`) and is optional in the manifest, but worth adding because it lets the OData path skip the label lookup.  Entity labels are language-specific; write them in the language your environment runs the Data management workspace in.
 
 **Order.**  DMF runs a package by execution unit, then level, then sequence:
 
@@ -41,15 +41,15 @@ Write `resources/<template ID>/Manifest.xml`:
   <Description>Open sales orders, open purchase orders and transfer orders not yet shipped</Description>
   <PackageEntityList>
     <DataManagementPackageEntityData>
-      <EntityName>Sales order headers V2</EntityName>
-      <TargetEntity>SalesOrderHeaderV2Entity</TargetEntity>
+      <EntityName>Sales order headers V4</EntityName>
+      <TargetEntity>SalesOrderHeaderV4Entity</TargetEntity>
       <ExecutionUnit>1</ExecutionUnit>
       <LevelInExecutionUnit>10</LevelInExecutionUnit>
       <SequenceInLevel>10</SequenceInLevel>
     </DataManagementPackageEntityData>
     <DataManagementPackageEntityData>
-      <EntityName>Sales order lines V2</EntityName>
-      <TargetEntity>SalesOrderLineV2Entity</TargetEntity>
+      <EntityName>Sales order lines V3</EntityName>
+      <TargetEntity>SalesOrderLineV3Entity</TargetEntity>
       <ExecutionUnit>1</ExecutionUnit>
       <LevelInExecutionUnit>20</LevelInExecutionUnit>
       <SequenceInLevel>10</SequenceInLevel>

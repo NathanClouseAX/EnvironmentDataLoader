@@ -2,7 +2,7 @@
     "schemaVersion":  1,
     "templateId":  "System and shared",
     "description":  "System and Shared",
-    "capturedFrom":  "https://nclouse-prod.operations.dynamics.com",
+    "capturedFrom":  "https://contoso-prod.operations.dynamics.com",
     "capturedAt":  "2026-09-05T17:43:19Z",
     "capturedBy":  "Export-TemplateDefinition.ps1 1.0",
     "lines":  [
@@ -211,7 +211,7 @@
                       "entityCategory":  "Master"
                   },
                   {
-                      "entity":  "Party contacts",
+                      "entity":  "Party contacts V2",
                       "sysModule":  "GAB",
                       "tags":  "GAB",
                       "entityCategory":  "Master"
@@ -277,7 +277,7 @@
                       "entityCategory":  "Master"
                   },
                   {
-                      "entity":  "Consolidation groups and accounts",
+                      "entity":  "Consolidation main accounts",
                       "sysModule":  "GeneralLedger",
                       "tags":  "Chart of accounts shared",
                       "entityCategory":  "Master"
@@ -313,7 +313,7 @@
                       "entityCategory":  "Master"
                   },
                   {
-                      "entity":  "Number sequence code",
+                      "entity":  "Number sequence code V2",
                       "sysModule":  "SystemAdministration",
                       "tags":  "Number sequences",
                       "entityCategory":  "Reference"
@@ -325,7 +325,7 @@
                       "entityCategory":  "Reference"
                   },
                   {
-                      "entity":  "Number sequence references",
+                      "entity":  "Number sequence references V2",
                       "sysModule":  "SystemAdministration",
                       "tags":  "Number sequences",
                       "entityCategory":  "Master"

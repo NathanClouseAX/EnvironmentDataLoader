@@ -9,6 +9,8 @@
         Get-DmfReportCss        -- the stylesheet used by Get-ExecutionJobReport.ps1,
                                    plus classes for diff tables
         New-DmfHtmlDocument     -- wrap header / body / footer in a complete page
+        Get-DmfChangeListCss    -- extra classes for the change-list report, passed
+                                   as -ExtraCss so the shared stylesheet is unchanged
 
     Reports are self-contained: no external stylesheets, scripts, or fonts,
     so a file opened from a network share renders fully offline.
@@ -151,4 +153,30 @@ function New-DmfHtmlDocument {
     [void]$sb.AppendLine('</body>')
     [void]$sb.AppendLine('</html>')
     return $sb.ToString()
+}
+
+function Get-DmfChangeListCss {
+    <#
+    .SYNOPSIS
+        Extra classes for Compare-EnvironmentData.ps1 -ReportStyle ChangeList.
+    .DESCRIPTION
+        Passed to New-DmfHtmlDocument -ExtraCss, so the stylesheet every other
+        report uses (Get-DmfReportCss) stays exactly as it was.
+    #>
+    return @'
+/* Change list */
+.cl-direction{margin-top:14px}
+.cl-section{padding-top:22px}
+.cl-section h2{font-size:16px;border-bottom:2px solid #1b3a6b;padding-bottom:4px}
+.cl-h3{font-size:13px;font-weight:600;color:#323130;margin:10px 0 6px}
+h3.cl-template{font-size:13px;font-weight:600;color:#1b3a6b;margin:14px 40px 6px;padding:4px 10px;background:#eef4fb;border-left:4px solid #0078d4;border-radius:3px}
+h3.cl-template .counts{font-weight:400;color:#605e5c;font-size:12px;margin-left:8px}
+.notice.cl-drift{font-size:13px}
+.cl-masked{font-family:Consolas,'Cascadia Mono',monospace;color:#605e5c;letter-spacing:.5px}
+.cl-unknown{background:#f3f2f1;color:#a4262c}
+@media print{
+  details.entity{display:block}
+  .cl-group{page-break-inside:auto}
+}
+'@
 }

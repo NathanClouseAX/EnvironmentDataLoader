@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "templateId": "100 - Bank",
+  "description": "fixture",
+  "lines": [
+    {
+      "entity": "Bank accounts",
+      "entityCategory": "Master"
+    }
+  ]
+}
