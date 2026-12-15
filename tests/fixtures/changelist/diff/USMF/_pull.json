@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "environment": "contoso-gold",
+  "environmentUrl": "https://contoso-gold.sandbox.operations.dynamics.com",
+  "legalEntity": "USMF",
+  "lastRun": {
+    "startedAt": "2026-11-02T09:00:00Z",
+    "finishedAt": "2026-11-02T10:30:00Z",
+    "templates": [
+      "010 - System Setup",
+      "022 - Workflow",
+      "100 - Bank",
+      "140 - Accounts receivable",
+      "900 - Open transactions",
+      "999 - Custom",
+      "300 - Inventory"
+    ],
+    "tool": "fixture"
+  },
+  "entities": {
+    "Bank account trap": {
+      "status": "Pulled",
+      "pulledAt": "2026-11-01T10:00:00Z",
+      "templates": [
+        "100 - Bank"
+      ]
+    },
+    "Bank accounts": {
+      "status": "Pulled",
+      "pulledAt": "2026-11-01T10:00:00Z",
+      "templates": [
+        "100 - Bank"
+      ],
+      "entityCategory": "Reference"
+    },
+    "Currencies": {
+      "status": "Pulled",
+      "pulledAt": "2026-11-01T10:00:00Z",
+      "templates": [
+        "010 - System Setup"
+      ]
+    },
+    "Customer groups": {
+      "status": "Pulled",
+      "pulledAt": "2026-11-01T10:00:00Z",
+      "templates": [
+        "010 - System Setup"
+      ]
+    },
+    "Customers V3": {
+      "status": "Pulled",
+      "pulledAt": "2026-11-01T10:00:00Z",
+      "templates": [
+        "140 - Accounts receivable"
+      ]
+    },
+    "Documents attached": {
+      "status": "Pulled",
+      "pulledAt": "2026-11-01T10:00:00Z",
+      "templates": [
+        "900 - Open transactions"
+      ]
+    },
+    "Mystery settings": {
+      "status": "Pulled",
+      "pulledAt": "2026-11-01T10:00:00Z",
+      "templates": [
+        "999 - Custom"
+      ]
+    },
+    "Sales order headers": {
+      "status": "Pulled",
+      "pulledAt": "2026-11-01T10:00:00Z",
+      "templates": [
+        "900 - Open transactions"
+      ]
+    },
+    "Sites": {
+      "status": "Pulled",
+      "pulledAt": "2026-11-01T10:00:00Z",
+      "templates": [
+        "300 - Inventory"
+      ]
+    },
+    "User information": {
+      "status": "Pulled",
+      "pulledAt": "2026-11-01T10:00:00Z",
+      "templates": [
+        "010 - System Setup"
+      ]
+    },
+    "Workflow version": {
+      "status": "Pulled",
+      "pulledAt": "2026-11-01T10:00:00Z",
+      "templates": [
+        "022 - Workflow"
+      ]
+    }
+  }
+}

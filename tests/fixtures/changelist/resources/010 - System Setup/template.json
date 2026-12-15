@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "templateId": "010 - System Setup",
+  "description": "fixture",
+  "lines": [
+    {
+      "entity": "Currencies",
+      "entityCategory": "Parameters"
+    },
+    {
+      "entity": "Customer groups",
+      "entityCategory": "Reference"
+    },
+    {
+      "entity": "User information",
+      "entityCategory": ""
+    }
+  ]
+}

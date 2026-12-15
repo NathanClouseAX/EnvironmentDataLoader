@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "entity": "Bank account trap",
+  "targetEntity": "BankAccountTrapEntity",
+  "collection": "BankAccountTraps",
+  "environment": "contoso-gold",
+  "environmentUrl": "https://contoso-gold.sandbox.operations.dynamics.com",
+  "legalEntity": "USMF",
+  "companySpecific": true,
+  "keyFields": [],
+  "pulledAt": "2026-11-02T10:00:00Z",
+  "elapsedSeconds": 0.5,
+  "recordCount": 2,
+  "truncated": false,
+  "entityCategory": "Reference",
+  "fields": [
+    "dataAreaId",
+    "BankAccountNumber",
+    "Description"
+  ],
+  "records": [
+    {
+      "dataAreaId": "usmf",
+      "BankAccountNumber": "1111222233",
+      "Description": "Known fraud"
+    },
+    {
+      "dataAreaId": "usmf",
+      "BankAccountNumber": "5555666677",
+      "Description": "Reported"
+    }
+  ]
+}

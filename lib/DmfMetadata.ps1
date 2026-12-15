@@ -641,6 +641,12 @@ function Resolve-DmfEntity {
     .PARAMETER Refresh
         Ignore cached resolutions (manual entries are still honoured).
 
+        A line's own TargetEntity always wins over a cached entry for a
+        different entity: one label can name several entities (Worker is the
+        label of HcmWorkerEntity and of PayrollWorkerBenefitPlanEntity), and
+        the map is keyed by label.  Such a line is resolved by its target, and
+        the map entry is replaced unless it is a manual one.
+
     .PARAMETER Offline
         Cache only; misses are reported as Unresolved.
 
@@ -684,7 +690,8 @@ function Resolve-DmfEntity {
         }
 
         $entry = Get-DmfEntityMapEntry -Map $Map -EntityName $name
-        $useCache = ($null -ne $entry) -and ((-not $Refresh) -or $entry.source -eq 'manual') -and (Test-DmfEntityMapResolved -Map $Map -EntityName $name)
+        $otherTarget = ($null -ne $entry -and $target -and $entry.targetEntity -and ([string]$entry.targetEntity -ine [string]$target))
+        $useCache = ($null -ne $entry) -and (-not $otherTarget) -and ((-not $Refresh) -or $entry.source -eq 'manual') -and (Test-DmfEntityMapResolved -Map $Map -EntityName $name)
         if ($useCache) {
             $res.TargetEntity       = $entry.targetEntity
             $res.PublicEntityName   = $entry.publicEntityName
@@ -703,8 +710,8 @@ function Resolve-DmfEntity {
         }
 
         if ($Offline) {
-            if ($null -ne $entry -and $entry.targetEntity) { $res.TargetEntity = $entry.targetEntity }
-            $res.Reason = 'not in entity map (offline)'
+            if ($null -ne $entry -and $entry.targetEntity -and -not $otherTarget) { $res.TargetEntity = $entry.targetEntity }
+            $res.Reason = if ($otherTarget) { "entity map names $($entry.targetEntity) for this label, not $target (offline)" } else { 'not in entity map (offline)' }
             Write-Output $res
             continue
         }
@@ -770,18 +777,20 @@ function Resolve-DmfEntity {
                     }
                 }
 
-                [void](Set-DmfEntityMapEntry -Map $Map -EntityName $name -Values @{
-                    targetEntity          = $aot
-                    publicEntityName      = $(if ($pen) { $pen } else { $null })
-                    publicCollectionName  = $(if ($pcn) { $pcn } else { $null })
-                    dataServiceEnabled    = $dse
-                    dataManagementEnabled = $dme
-                    entityCategory        = $(if ($cat) { $cat } else { $null })
-                    companySpecific       = $company
-                    keyFields             = $keys
-                    source                = 'metadata'
-                    resolvedFrom          = $ResolvedFrom
-                })
+                if (-not ($otherTarget -and $entry.source -eq 'manual')) {
+                    [void](Set-DmfEntityMapEntry -Map $Map -EntityName $name -Values @{
+                        targetEntity          = $aot
+                        publicEntityName      = $(if ($pen) { $pen } else { $null })
+                        publicCollectionName  = $(if ($pcn) { $pcn } else { $null })
+                        dataServiceEnabled    = $dse
+                        dataManagementEnabled = $dme
+                        entityCategory        = $(if ($cat) { $cat } else { $null })
+                        companySpecific       = $company
+                        keyFields             = $keys
+                        source                = 'metadata'
+                        resolvedFrom          = $ResolvedFrom
+                    })
+                }
 
                 $res.TargetEntity       = $aot
                 $res.PublicEntityName   = $pen

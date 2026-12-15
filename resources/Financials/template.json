@@ -2,7 +2,7 @@
     "schemaVersion":  1,
     "templateId":  "Financials",
     "description":  "Financials",
-    "capturedFrom":  "https://nclouse-prod.operations.dynamics.com",
+    "capturedFrom":  "https://contoso-prod.operations.dynamics.com",
     "capturedAt":  "2026-09-05T17:43:19Z",
     "capturedBy":  "Export-TemplateDefinition.ps1 1.0",
     "lines":  [
@@ -109,7 +109,7 @@
                       "entityCategory":  "Parameters"
                   },
                   {
-                      "entity":  "Ledger fiscal calendar period",
+                      "entity":  "Ledger fiscal calendar period V2",
                       "sysModule":  "GeneralLedger",
                       "tags":  "Ledger setup",
                       "entityCategory":  "Master"
@@ -121,7 +121,7 @@
                       "entityCategory":  "Parameters"
                   },
                   {
-                      "entity":  "Financial dimension value legal entity overrides",
+                      "entity":  "Financial dimension value legal entity overrides V2",
                       "sysModule":  "FinancialDimensions",
                       "tags":  "Chart of accounts shared",
                       "entityCategory":  "Master"
@@ -1213,7 +1213,7 @@
                       "entityCategory":  "Parameters"
                   },
                   {
-                      "entity":  "Fixed assets",
+                      "entity":  "Fixed assets V2 entity",
                       "sysModule":  "FixedAssets",
                       "tags":  "Fixed assets",
                       "entityCategory":  "Master"

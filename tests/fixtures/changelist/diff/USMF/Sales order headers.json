@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "entity": "Sales order headers",
+  "targetEntity": "SalesOrderHeaderV2Entity",
+  "collection": "SalesOrderHeadersV2",
+  "environment": "contoso-gold",
+  "environmentUrl": "https://contoso-gold.sandbox.operations.dynamics.com",
+  "legalEntity": "USMF",
+  "companySpecific": true,
+  "keyFields": [
+    "dataAreaId",
+    "SalesOrderNumber"
+  ],
+  "pulledAt": "2026-11-02T10:00:00Z",
+  "elapsedSeconds": 0.5,
+  "recordCount": 1,
+  "truncated": false,
+  "entityCategory": "Transaction",
+  "fields": [
+    "dataAreaId",
+    "SalesOrderNumber",
+    "OrderingCustomerAccountNumber"
+  ],
+  "records": [
+    {
+      "dataAreaId": "usmf",
+      "SalesOrderNumber": "SO-000123",
+      "OrderingCustomerAccountNumber": "US-001"
+    }
+  ]
+}

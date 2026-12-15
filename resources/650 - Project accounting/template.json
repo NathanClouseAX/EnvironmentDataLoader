@@ -2,7 +2,7 @@
     "schemaVersion":  1,
     "templateId":  "650 - Project accounting",
     "description":  "Project accounting",
-    "capturedFrom":  "https://nclouse-prod.operations.dynamics.com",
+    "capturedFrom":  "https://contoso-prod.operations.dynamics.com",
     "capturedAt":  "2026-09-05T17:43:19Z",
     "capturedBy":  "Export-TemplateDefinition.ps1 1.0",
     "lines":  [
@@ -229,7 +229,7 @@
                       "entityCategory":  "Master"
                   },
                   {
-                      "entity":  "Project grant type",
+                      "entity":  "Project grant type V2",
                       "sysModule":  "ProjectManagementAndAccounting",
                       "tags":  "Grants setup",
                       "entityCategory":  "Master"

@@ -4682,6 +4682,23 @@
                                                                "resolvedFrom":  "AOT 10.0.2527.174",
                                                                "resolvedAt":  "2026-09-10T21:44:26Z"
                                                            },
+                     "Consolidation main accounts":  {
+                                                         "targetEntity":  "LedgerConsolidateAccountGroupV2Entity",
+                                                         "publicEntityName":  "ConsolidateAccount",
+                                                         "publicCollectionName":  "ConsolidateAccounts",
+                                                         "dataServiceEnabled":  true,
+                                                         "dataManagementEnabled":  true,
+                                                         "entityCategory":  null,
+                                                         "companySpecific":  false,
+                                                         "keyFields":  [
+                                                                           "ConsolidationAccountGroup",
+                                                                           "ChartOfAccounts",
+                                                                           "MainAccount"
+                                                                       ],
+                                                         "source":  "aot-catalog",
+                                                         "resolvedFrom":  "AOT 10.0.2790.105",
+                                                         "resolvedAt":  "2026-12-12T16:57:44Z"
+                                                     },
                      "Constraint-based product configuration model parameters":  {
                                                                                      "targetEntity":  "EcoResConstraintBasedProductConfigurationModelParametersEntity",
                                                                                      "publicEntityName":  null,
@@ -4697,6 +4714,23 @@
                                                                                      "resolvedFrom":  "AOT 10.0.2527.174",
                                                                                      "resolvedAt":  "2026-09-10T21:44:26Z"
                                                                                  },
+                     "Contact information and role relationships":  {
+                                                                        "targetEntity":  "LogisticsElectronicAddressRoleEntity",
+                                                                        "publicEntityName":  "ElectronicAddressRole",
+                                                                        "publicCollectionName":  "ElectronicAddressRoles",
+                                                                        "dataServiceEnabled":  true,
+                                                                        "dataManagementEnabled":  true,
+                                                                        "entityCategory":  null,
+                                                                        "companySpecific":  false,
+                                                                        "keyFields":  [
+                                                                                          "LogisticsLocationRole_FK_Name",
+                                                                                          "Type",
+                                                                                          "ElectronicAddressId"
+                                                                                      ],
+                                                                        "source":  "aot-catalog",
+                                                                        "resolvedFrom":  "AOT 10.0.2790.105",
+                                                                        "resolvedAt":  "2026-12-12T16:57:44Z"
+                                                                    },
                      "Contact person titles":  {
                                                    "targetEntity":  "SalesContactPersonTitleEntity",
                                                    "publicEntityName":  "SalesContactPersonTitle",
@@ -5031,6 +5065,26 @@
                                            "resolvedFrom":  "AOT 10.0.2527.174",
                                            "resolvedAt":  "2026-09-10T21:44:26Z"
                                        },
+                     "Course Instructor Assignment":  {
+                                                          "targetEntity":  "HcmCourseTableInstructorEntity",
+                                                          "publicEntityName":  "CourseTableInstructor",
+                                                          "publicCollectionName":  "CourseTableInstructors",
+                                                          "dataServiceEnabled":  true,
+                                                          "dataManagementEnabled":  true,
+                                                          "entityCategory":  null,
+                                                          "companySpecific":  true,
+                                                          "keyFields":  [
+                                                                            "dataAreaId",
+                                                                            "hrmCourseId",
+                                                                            "hrmCourseAgendaId",
+                                                                            "hrmCourseSessionTrackId",
+                                                                            "hrmCourseSessionId",
+                                                                            "InstructorPartyNumber"
+                                                                        ],
+                                                          "source":  "aot-catalog",
+                                                          "resolvedFrom":  "AOT 10.0.2790.105",
+                                                          "resolvedAt":  "2026-12-12T16:57:44Z"
+                                                      },
                      "Course instructors":  {
                                                 "targetEntity":  "HCMCourseInstructorEntity",
                                                 "publicEntityName":  "CourseInstructor",
@@ -5791,6 +5845,23 @@
                                                                     "resolvedFrom":  "AOT 10.0.2527.174",
                                                                     "resolvedAt":  "2026-09-10T21:44:26Z"
                                                                 },
+                     "Cycle counting plan product selections V2":  {
+                                                                       "targetEntity":  "WHSCycleCountingPlanProductSelectionV2Entity",
+                                                                       "publicEntityName":  "CycleCountingPlanProductSelectionV2",
+                                                                       "publicCollectionName":  "CycleCountingPlanProductSelectionsV2",
+                                                                       "dataServiceEnabled":  true,
+                                                                       "dataManagementEnabled":  true,
+                                                                       "entityCategory":  null,
+                                                                       "companySpecific":  true,
+                                                                       "keyFields":  [
+                                                                                         "dataAreaId",
+                                                                                         "CycleCountingPlanId",
+                                                                                         "ProductSelectionSequence"
+                                                                                     ],
+                                                                       "source":  "aot-catalog",
+                                                                       "resolvedFrom":  "AOT 10.0.2790.105",
+                                                                       "resolvedAt":  "2026-12-12T16:57:44Z"
+                                                                   },
                      "Cycle counting plans":  {
                                                   "targetEntity":  "WHSCycleCountingPlanEntity",
                                                   "publicEntityName":  null,
@@ -5823,6 +5894,22 @@
                                                        "resolvedFrom":  "AOT 10.0.2527.174",
                                                        "resolvedAt":  "2026-09-10T21:44:26Z"
                                                    },
+                     "Cycle counting thresholds V2":  {
+                                                          "targetEntity":  "WHSCycleCountingThresholdV2Entity",
+                                                          "publicEntityName":  "CycleCountingThresholdV2",
+                                                          "publicCollectionName":  "CycleCountingThresholdsV2",
+                                                          "dataServiceEnabled":  true,
+                                                          "dataManagementEnabled":  true,
+                                                          "entityCategory":  null,
+                                                          "companySpecific":  true,
+                                                          "keyFields":  [
+                                                                            "dataAreaId",
+                                                                            "ThresholdId"
+                                                                        ],
+                                                          "source":  "aot-catalog",
+                                                          "resolvedFrom":  "AOT 10.0.2790.105",
+                                                          "resolvedAt":  "2026-12-12T16:57:44Z"
+                                                      },
                      "Data validation checklist":  {
                                                        "targetEntity":  "DataValidationProjectEntity",
                                                        "publicEntityName":  "ValidationProject",
@@ -5888,19 +5975,20 @@
                                                          "resolvedAt":  "2026-09-10T21:44:26Z"
                                                      },
                      "Date intervals":  {
-                                            "targetEntity":  "RetailPeriodCodeEntity",
-                                            "publicEntityName":  "RetailPeriodCode",
-                                            "publicCollectionName":  "RetailPeriodCodes",
+                                            "targetEntity":  "LedgerDateIntervalEntity",
+                                            "publicEntityName":  "DateInterval",
+                                            "publicCollectionName":  "DateIntervals",
                                             "dataServiceEnabled":  true,
                                             "dataManagementEnabled":  true,
                                             "entityCategory":  null,
-                                            "companySpecific":  false,
+                                            "companySpecific":  true,
                                             "keyFields":  [
-                                                              "Code"
+                                                              "dataAreaId",
+                                                              "DateIntervalCode"
                                                           ],
                                             "source":  "aot-catalog",
-                                            "resolvedFrom":  "AOT 10.0.2527.174",
-                                            "resolvedAt":  "2026-09-10T21:44:26Z"
+                                            "resolvedFrom":  "AOT 10.0.2790.105 (manifest TargetEntity)",
+                                            "resolvedAt":  "2026-12-13T05:14:55Z"
                                         },
                      "Decision making roles":  {
                                                    "targetEntity":  "smmDecisionMakingRoleEntity",
@@ -7198,9 +7286,9 @@
                                                            "resolvedAt":  "2026-09-10T21:44:26Z"
                                                        },
                      "Expenses":  {
-                                      "targetEntity":  "TrvExpTransEntity",
-                                      "publicEntityName":  "Expenses",
-                                      "publicCollectionName":  "Expenses",
+                                      "targetEntity":  "TrvExpTransMobileEntity",
+                                      "publicEntityName":  "MobileExpense",
+                                      "publicCollectionName":  "MobileExpenses",
                                       "dataServiceEnabled":  true,
                                       "dataManagementEnabled":  true,
                                       "entityCategory":  "Transaction",
@@ -7210,8 +7298,8 @@
                                                         "ExpenseTransactionNumber"
                                                     ],
                                       "source":  "aot-catalog",
-                                      "resolvedFrom":  "AOT 10.0.2527.174",
-                                      "resolvedAt":  "2026-09-10T21:44:26Z"
+                                      "resolvedFrom":  "AOT 10.0.2790.105 (manifest TargetEntity)",
+                                      "resolvedAt":  "2026-12-13T05:14:55Z"
                                   },
                      "Expression":  {
                                         "targetEntity":  "ExpressionEntity",
@@ -7437,6 +7525,23 @@
                                                                               "resolvedFrom":  "AOT 10.0.2527.174",
                                                                               "resolvedAt":  "2026-09-10T21:44:26Z"
                                                                           },
+                     "Financial dimension value legal entity overrides V2":  {
+                                                                                 "targetEntity":  "FinancialDimensionValueLegalEntityOverrideV2Entity",
+                                                                                 "publicEntityName":  "FinancialDimensionValueLegalEntityOverrideV2",
+                                                                                 "publicCollectionName":  "FinancialDimensionValueLegalEntityOverridesV2",
+                                                                                 "dataServiceEnabled":  true,
+                                                                                 "dataManagementEnabled":  true,
+                                                                                 "entityCategory":  null,
+                                                                                 "companySpecific":  false,
+                                                                                 "keyFields":  [
+                                                                                                   "FinancialDimension",
+                                                                                                   "DimensionValue",
+                                                                                                   "LegalEntityId"
+                                                                                               ],
+                                                                                 "source":  "aot-catalog",
+                                                                                 "resolvedFrom":  "AOT 10.0.2790.105",
+                                                                                 "resolvedAt":  "2026-12-12T16:57:44Z"
+                                                                             },
                      "Financial dimension value translations":  {
                                                                     "targetEntity":  "FinancialDimensionValueTranslationEntity",
                                                                     "publicEntityName":  "FinancialDimensionValueTranslation",
@@ -7973,6 +8078,22 @@
                                           "resolvedFrom":  "AOT 10.0.2527.174",
                                           "resolvedAt":  "2026-09-10T21:44:26Z"
                                       },
+                     "Fixed assets V2 entity":  {
+                                                    "targetEntity":  "AssetFixedAssetV2Entity",
+                                                    "publicEntityName":  "FixedAssetV2Entity",
+                                                    "publicCollectionName":  "FixedAssetsV2",
+                                                    "dataServiceEnabled":  true,
+                                                    "dataManagementEnabled":  true,
+                                                    "entityCategory":  null,
+                                                    "companySpecific":  true,
+                                                    "keyFields":  [
+                                                                      "dataAreaId",
+                                                                      "FixedAssetNumber"
+                                                                  ],
+                                                    "source":  "aot-catalog",
+                                                    "resolvedFrom":  "AOT 10.0.2790.105",
+                                                    "resolvedAt":  "2026-12-12T16:57:44Z"
+                                                },
                      "Fixed compensation plan security roles":  {
                                                                     "targetEntity":  "HRMCompFixedPlanTableSetupRoleEntity",
                                                                     "publicEntityName":  null,
@@ -9779,7 +9900,7 @@
                                                  "resolvedAt":  "2026-09-10T21:44:26Z"
                                              },
                      "Item rebate groups":  {
-                                                "targetEntity":  "PurchaseRebateProductGroupEntity",
+                                                "targetEntity":  "SalesRebateProductGroupEntity",
                                                 "publicEntityName":  null,
                                                 "publicCollectionName":  null,
                                                 "dataServiceEnabled":  false,
@@ -9791,8 +9912,8 @@
                                                                   "GroupId"
                                                               ],
                                                 "source":  "aot-catalog",
-                                                "resolvedFrom":  "AOT 10.0.2527.174",
-                                                "resolvedAt":  "2026-09-10T21:44:26Z"
+                                                "resolvedFrom":  "AOT 10.0.2790.105 (manifest TargetEntity)",
+                                                "resolvedAt":  "2026-12-13T05:14:55Z"
                                             },
                      "Item sampling":  {
                                            "targetEntity":  "InventQualitySamplingEntity",
@@ -10424,6 +10545,22 @@
                                              "resolvedFrom":  "AOT 10.0.2527.174",
                                              "resolvedAt":  "2026-09-10T21:44:26Z"
                                          },
+                     "Labor standards V2":  {
+                                                "targetEntity":  "WHSLaborStandardV2Entity",
+                                                "publicEntityName":  "LaborStandardV2",
+                                                "publicCollectionName":  "LaborStandardsV2",
+                                                "dataServiceEnabled":  true,
+                                                "dataManagementEnabled":  true,
+                                                "entityCategory":  null,
+                                                "companySpecific":  true,
+                                                "keyFields":  [
+                                                                  "dataAreaId",
+                                                                  "LaborStandardId"
+                                                              ],
+                                                "source":  "aot-catalog",
+                                                "resolvedFrom":  "AOT 10.0.2790.105",
+                                                "resolvedAt":  "2026-12-12T16:57:44Z"
+                                            },
                      "Labor union agreement":  {
                                                    "targetEntity":  "HcmLaborUnionAgreementEntity",
                                                    "publicEntityName":  "LaborUnionAgreement",
@@ -10980,6 +11117,25 @@
                                                            "resolvedFrom":  "AOT 10.0.2527.174",
                                                            "resolvedAt":  "2026-09-10T21:44:26Z"
                                                        },
+                     "Ledger fiscal calendar period V2":  {
+                                                              "targetEntity":  "LedgerFiscalPeriodV2Entity",
+                                                              "publicEntityName":  "LedgerFiscalPeriodV2",
+                                                              "publicCollectionName":  "LedgerFiscalPeriodsV2",
+                                                              "dataServiceEnabled":  true,
+                                                              "dataManagementEnabled":  true,
+                                                              "entityCategory":  null,
+                                                              "companySpecific":  false,
+                                                              "keyFields":  [
+                                                                                "LedgerName",
+                                                                                "Calendar",
+                                                                                "YearName",
+                                                                                "PeriodName",
+                                                                                "LegalEntityId"
+                                                                            ],
+                                                              "source":  "aot-catalog",
+                                                              "resolvedFrom":  "AOT 10.0.2790.105",
+                                                              "resolvedAt":  "2026-12-12T16:57:44Z"
+                                                          },
                      "Ledger fiscal calendar year":  {
                                                          "targetEntity":  "LedgerFiscalYearEntity",
                                                          "publicEntityName":  "FiscalYear",
@@ -11845,6 +12001,23 @@
                                                   "resolvedFrom":  "AOT 10.0.2527.174",
                                                   "resolvedAt":  "2026-09-10T21:44:26Z"
                                               },
+                     "Number sequence code V2":  {
+                                                     "targetEntity":  "NumberSequenceTableV2Entity",
+                                                     "publicEntityName":  "SequenceV2Table",
+                                                     "publicCollectionName":  "SequenceV2Tables",
+                                                     "dataServiceEnabled":  true,
+                                                     "dataManagementEnabled":  true,
+                                                     "entityCategory":  null,
+                                                     "companySpecific":  false,
+                                                     "keyFields":  [
+                                                                       "NumberSequenceCode",
+                                                                       "ScopeType",
+                                                                       "ScopeValue"
+                                                                   ],
+                                                     "source":  "aot-catalog",
+                                                     "resolvedFrom":  "AOT 10.0.2790.105",
+                                                     "resolvedAt":  "2026-12-12T16:57:44Z"
+                                                 },
                      "Number sequence group":  {
                                                    "targetEntity":  "NumberSequenceGroupEntity",
                                                    "publicEntityName":  "SequenceGroup",
@@ -11877,6 +12050,23 @@
                                                         "resolvedFrom":  "AOT 10.0.2527.174",
                                                         "resolvedAt":  "2026-09-10T21:44:26Z"
                                                     },
+                     "Number sequence references V2":  {
+                                                           "targetEntity":  "NumberSequencesReferenceV2Entity",
+                                                           "publicEntityName":  "NumberSequencesV2Reference",
+                                                           "publicCollectionName":  "NumberSequencesV2References",
+                                                           "dataServiceEnabled":  true,
+                                                           "dataManagementEnabled":  true,
+                                                           "entityCategory":  null,
+                                                           "companySpecific":  false,
+                                                           "keyFields":  [
+                                                                             "ScopeType",
+                                                                             "ScopeValue",
+                                                                             "DataTypeName"
+                                                                         ],
+                                                           "source":  "aot-catalog",
+                                                           "resolvedFrom":  "AOT 10.0.2790.105",
+                                                           "resolvedAt":  "2026-12-12T16:57:44Z"
+                                                       },
                      "Offline profile":  {
                                              "targetEntity":  "RetailOfflineProfileEntity",
                                              "publicEntityName":  "RetailOfflineProfile",
@@ -12149,7 +12339,7 @@
                                                                            "Name"
                                                                        ],
                                                          "source":  "metadata",
-                                                         "resolvedFrom":  "nclouse-prod",
+                                                         "resolvedFrom":  "contoso-prod",
                                                          "resolvedAt":  "09/05/2026 13:11:54"
                                                      },
                      "Organization hierarchy V2 - published and draft":  {
@@ -12171,6 +12361,22 @@
                                                                              "resolvedFrom":  "AOT 10.0.2527.174",
                                                                              "resolvedAt":  "2026-09-10T21:44:26Z"
                                                                          },
+                     "Organization name":  {
+                                               "targetEntity":  "DirOrganizationNameEntity",
+                                               "publicEntityName":  "OrganizationName",
+                                               "publicCollectionName":  "OrganizationNames",
+                                               "dataServiceEnabled":  true,
+                                               "dataManagementEnabled":  true,
+                                               "entityCategory":  null,
+                                               "companySpecific":  false,
+                                               "keyFields":  [
+                                                                 "DirOrganizationBase_FK_PartyNumber",
+                                                                 "ValidFrom"
+                                                             ],
+                                               "source":  "aot-catalog",
+                                               "resolvedFrom":  "AOT 10.0.2790.105",
+                                               "resolvedAt":  "2026-12-12T16:57:44Z"
+                                           },
                      "Packing material allocation lines V2":  {
                                                                   "targetEntity":  "InventPackingMaterialAllocationLineV2Entity",
                                                                   "publicEntityName":  null,
@@ -12302,6 +12508,54 @@
                                             "resolvedFrom":  "AOT 10.0.2527.174",
                                             "resolvedAt":  "2026-09-10T21:44:26Z"
                                         },
+                     "Party contacts V2":  {
+                                               "targetEntity":  "DirPartyContactV2Entity",
+                                               "publicEntityName":  "PartyContactV2",
+                                               "publicCollectionName":  "PartyContactsV2",
+                                               "dataServiceEnabled":  true,
+                                               "dataManagementEnabled":  true,
+                                               "entityCategory":  null,
+                                               "companySpecific":  false,
+                                               "keyFields":  [
+                                                                 "PartyNumber",
+                                                                 "ElectronicAddressId"
+                                                             ],
+                                               "source":  "aot-catalog",
+                                               "resolvedFrom":  "AOT 10.0.2790.105",
+                                               "resolvedAt":  "2026-12-12T16:57:44Z"
+                                           },
+                     "Party location and role relationships":  {
+                                                                   "targetEntity":  "DirPartyLocationRoleEntity",
+                                                                   "publicEntityName":  "PartyLocationRole",
+                                                                   "publicCollectionName":  "PartyLocationRoles",
+                                                                   "dataServiceEnabled":  true,
+                                                                   "dataManagementEnabled":  true,
+                                                                   "entityCategory":  null,
+                                                                   "companySpecific":  false,
+                                                                   "keyFields":  [
+                                                                                     "DirPartyTable_FK_PartyNumber",
+                                                                                     "LogisticsLocation_FK_LocationId",
+                                                                                     "LogisticsLocationRole_FK_Name"
+                                                                                 ],
+                                                                   "source":  "aot-catalog",
+                                                                   "resolvedFrom":  "AOT 10.0.2790.105",
+                                                                   "resolvedAt":  "2026-12-12T16:57:44Z"
+                                                               },
+                     "Party location private roles":  {
+                                                          "targetEntity":  "DirPartyLocationPrivateRolesEntity",
+                                                          "publicEntityName":  "PartyLocationPrivateRoles",
+                                                          "publicCollectionName":  "PartyLocationPrivateRoles",
+                                                          "dataServiceEnabled":  true,
+                                                          "dataManagementEnabled":  true,
+                                                          "entityCategory":  null,
+                                                          "companySpecific":  false,
+                                                          "keyFields":  [
+                                                                            "SecurityRoleName"
+                                                                        ],
+                                                          "source":  "aot-catalog",
+                                                          "resolvedFrom":  "AOT 10.0.2790.105",
+                                                          "resolvedAt":  "2026-12-12T16:57:44Z"
+                                                      },
                      "Party postal address history":  {
                                                           "targetEntity":  "DirPartyLocationPostalAddressHistoricalEntity",
                                                           "publicEntityName":  null,
@@ -14462,6 +14716,21 @@
                                                            "resolvedFrom":  "AOT 10.0.2527.174",
                                                            "resolvedAt":  "2026-09-10T21:44:26Z"
                                                        },
+                     "Product color entity":  {
+                                                  "targetEntity":  "EcoResProductColorV2Entity",
+                                                  "publicEntityName":  "ProductColorV2",
+                                                  "publicCollectionName":  "ProductColorV2",
+                                                  "dataServiceEnabled":  true,
+                                                  "dataManagementEnabled":  true,
+                                                  "entityCategory":  null,
+                                                  "companySpecific":  false,
+                                                  "keyFields":  [
+                                                                    "ColorId"
+                                                                ],
+                                                  "source":  "aot-catalog",
+                                                  "resolvedFrom":  "AOT 10.0.2790.105",
+                                                  "resolvedAt":  "2026-12-12T16:57:44Z"
+                                              },
                      "Product color group line translations":  {
                                                                    "targetEntity":  "EcoResProductColorGroupLineTranslationEntity",
                                                                    "publicEntityName":  "ProductColorGroupLineTranslation",
@@ -14495,6 +14764,22 @@
                                                        "resolvedFrom":  "AOT 10.0.2527.174",
                                                        "resolvedAt":  "2026-09-10T21:44:26Z"
                                                    },
+                     "Product color group v2":  {
+                                                    "targetEntity":  "EcoResProductColorGroupLineV2Entity",
+                                                    "publicEntityName":  "ProductColorGroupLineV2",
+                                                    "publicCollectionName":  "ProductColorGroupLineV2",
+                                                    "dataServiceEnabled":  true,
+                                                    "dataManagementEnabled":  true,
+                                                    "entityCategory":  null,
+                                                    "companySpecific":  false,
+                                                    "keyFields":  [
+                                                                      "ProductColorGroupId",
+                                                                      "ColorName"
+                                                                  ],
+                                                    "source":  "aot-catalog",
+                                                    "resolvedFrom":  "AOT 10.0.2790.105",
+                                                    "resolvedAt":  "2026-12-12T16:57:44Z"
+                                                },
                      "Product color groups":  {
                                                   "targetEntity":  "EcoResProductColorGroupEntity",
                                                   "publicEntityName":  "ProductColorGroup",
@@ -14883,6 +15168,22 @@
                                                       "resolvedFrom":  "AOT 10.0.2527.174",
                                                       "resolvedAt":  "2026-09-10T21:44:26Z"
                                                   },
+                     "Product size group lines v2":  {
+                                                         "targetEntity":  "EcoResProductSizeGroupLineV2Entity",
+                                                         "publicEntityName":  "ProductSizeGroupLineV2",
+                                                         "publicCollectionName":  "ProductSizeGroupLineV2",
+                                                         "dataServiceEnabled":  true,
+                                                         "dataManagementEnabled":  true,
+                                                         "entityCategory":  null,
+                                                         "companySpecific":  false,
+                                                         "keyFields":  [
+                                                                           "ProductSizeGroupId",
+                                                                           "SizeName"
+                                                                       ],
+                                                         "source":  "aot-catalog",
+                                                         "resolvedFrom":  "AOT 10.0.2790.105",
+                                                         "resolvedAt":  "2026-12-12T16:57:44Z"
+                                                     },
                      "Product size groups":  {
                                                  "targetEntity":  "EcoResProductSizeGroupEntity",
                                                  "publicEntityName":  "ProductSizeGroup",
@@ -14966,6 +15267,22 @@
                                                        "resolvedFrom":  "AOT 10.0.2527.174",
                                                        "resolvedAt":  "2026-09-10T21:44:26Z"
                                                    },
+                     "Product style group lines v2":  {
+                                                          "targetEntity":  "EcoResProductStyleGroupLineV2Entity",
+                                                          "publicEntityName":  "ProductStyleGroupLineV2",
+                                                          "publicCollectionName":  "ProductStyleGroupLineV2",
+                                                          "dataServiceEnabled":  true,
+                                                          "dataManagementEnabled":  true,
+                                                          "entityCategory":  null,
+                                                          "companySpecific":  false,
+                                                          "keyFields":  [
+                                                                            "ProductStyleGroupId",
+                                                                            "ProductStyleId"
+                                                                        ],
+                                                          "source":  "aot-catalog",
+                                                          "resolvedFrom":  "AOT 10.0.2790.105",
+                                                          "resolvedAt":  "2026-12-12T16:57:44Z"
+                                                      },
                      "Product style groups":  {
                                                   "targetEntity":  "EcoResProductStyleGroupEntity",
                                                   "publicEntityName":  "ProductStyleGroup",
@@ -15405,6 +15722,22 @@
                                                 "resolvedFrom":  "AOT 10.0.2527.174",
                                                 "resolvedAt":  "2026-09-10T21:44:26Z"
                                             },
+                     "Project grant type V2":  {
+                                                   "targetEntity":  "ProjGrantTypeV2Entity",
+                                                   "publicEntityName":  "ProjGrantTypeV2",
+                                                   "publicCollectionName":  "ProjGrantTypesV2",
+                                                   "dataServiceEnabled":  true,
+                                                   "dataManagementEnabled":  true,
+                                                   "entityCategory":  null,
+                                                   "companySpecific":  true,
+                                                   "keyFields":  [
+                                                                     "dataAreaId",
+                                                                     "GrantType"
+                                                                 ],
+                                                   "source":  "aot-catalog",
+                                                   "resolvedFrom":  "AOT 10.0.2790.105",
+                                                   "resolvedAt":  "2026-12-12T16:57:44Z"
+                                               },
                      "Project grantor type":  {
                                                   "targetEntity":  "ProjProjectGrantCustomerTypeEntity",
                                                   "publicEntityName":  "ProjectGrantCustomerType",
@@ -15437,6 +15770,22 @@
                                             "resolvedFrom":  "AOT 10.0.2527.174",
                                             "resolvedAt":  "2026-09-10T21:44:26Z"
                                         },
+                     "Project grants V2":  {
+                                               "targetEntity":  "ProjGrantV2Entity",
+                                               "publicEntityName":  "ProjGrantV2",
+                                               "publicCollectionName":  "ProjGrantsV2",
+                                               "dataServiceEnabled":  true,
+                                               "dataManagementEnabled":  true,
+                                               "entityCategory":  null,
+                                               "companySpecific":  true,
+                                               "keyFields":  [
+                                                                 "dataAreaId",
+                                                                 "GrantId"
+                                                             ],
+                                               "source":  "aot-catalog",
+                                               "resolvedFrom":  "AOT 10.0.2790.105",
+                                               "resolvedAt":  "2026-12-12T16:57:44Z"
+                                           },
                      "Project groups":  {
                                             "targetEntity":  "ProjectGroupEntity",
                                             "publicEntityName":  "ProjectGroup",
@@ -16248,8 +16597,8 @@
                                                                "resolvedFrom":  "AOT 10.0.2527.174",
                                                                "resolvedAt":  "2026-09-10T21:44:26Z"
                                                            },
-                     "Purchase order document routings V2":  {
-                                                                 "targetEntity":  "WHSPurchaseOrderDocumentRoutingV2Entity",
+                     "Purchase order document routings V3":  {
+                                                                 "targetEntity":  "WHSPurchaseOrderDocumentRoutingV3Entity",
                                                                  "publicEntityName":  null,
                                                                  "publicCollectionName":  null,
                                                                  "dataServiceEnabled":  false,
@@ -17603,8 +17952,8 @@
                                                                "resolvedFrom":  "AOT 10.0.2527.174",
                                                                "resolvedAt":  "2026-09-10T21:44:26Z"
                                                            },
-                     "Return order document routings V2":  {
-                                                               "targetEntity":  "WHSReturnOrderDocumentRoutingV2Entity",
+                     "Return order document routings V3":  {
+                                                               "targetEntity":  "WHSReturnOrderDocumentRoutingV3Entity",
                                                                "publicEntityName":  null,
                                                                "publicCollectionName":  null,
                                                                "dataServiceEnabled":  false,
@@ -18418,8 +18767,8 @@
                                                             "resolvedFrom":  "AOT 10.0.2527.174",
                                                             "resolvedAt":  "2026-09-10T21:44:26Z"
                                                         },
-                     "Sales order document routings V2":  {
-                                                              "targetEntity":  "WHSSalesOrderDocumentRoutingV2Entity",
+                     "Sales order document routings V3":  {
+                                                              "targetEntity":  "WHSSalesOrderDocumentRoutingV3Entity",
                                                               "publicEntityName":  null,
                                                               "publicCollectionName":  null,
                                                               "dataServiceEnabled":  false,
@@ -18450,6 +18799,22 @@
                                                     "source":  "aot-catalog",
                                                     "resolvedFrom":  "AOT 10.0.2527.174",
                                                     "resolvedAt":  "2026-09-10T21:44:26Z"
+                                                },
+                     "Sales order headers V4":  {
+                                                    "targetEntity":  "SalesOrderHeaderV4Entity",
+                                                    "publicEntityName":  "SalesOrderHeaderV4",
+                                                    "publicCollectionName":  "SalesOrderHeadersV4",
+                                                    "dataServiceEnabled":  true,
+                                                    "dataManagementEnabled":  true,
+                                                    "entityCategory":  null,
+                                                    "companySpecific":  true,
+                                                    "keyFields":  [
+                                                                      "dataAreaId",
+                                                                      "SalesOrderNumber"
+                                                                  ],
+                                                    "source":  "aot-catalog",
+                                                    "resolvedFrom":  "AOT 10.0.2790.105",
+                                                    "resolvedAt":  "2026-12-12T16:57:44Z"
                                                 },
                      "Sales order hold codes":  {
                                                     "targetEntity":  "MCRSalesOrderHoldCodeEntity",
@@ -18498,6 +18863,22 @@
                                                   "source":  "aot-catalog",
                                                   "resolvedFrom":  "AOT 10.0.2527.174",
                                                   "resolvedAt":  "2026-09-10T21:44:26Z"
+                                              },
+                     "Sales order lines V3":  {
+                                                  "targetEntity":  "SalesOrderLineV3Entity",
+                                                  "publicEntityName":  "SalesOrderLineV3",
+                                                  "publicCollectionName":  "SalesOrderLinesV3",
+                                                  "dataServiceEnabled":  true,
+                                                  "dataManagementEnabled":  true,
+                                                  "entityCategory":  null,
+                                                  "companySpecific":  true,
+                                                  "keyFields":  [
+                                                                    "dataAreaId",
+                                                                    "InventoryLotId"
+                                                                ],
+                                                  "source":  "aot-catalog",
+                                                  "resolvedFrom":  "AOT 10.0.2790.105",
+                                                  "resolvedAt":  "2026-12-12T16:57:44Z"
                                               },
                      "Sales order origin codes":  {
                                                       "targetEntity":  "SalesOrderOriginEntity",
@@ -19429,6 +19810,25 @@
                                                                "resolvedFrom":  "AOT 10.0.2527.174",
                                                                "resolvedAt":  "2026-09-10T21:44:26Z"
                                                            },
+                     "Shipping carrier postal addresses V2":  {
+                                                                  "targetEntity":  "TMSShippingCarrierPostalAddressV2Entity",
+                                                                  "publicEntityName":  null,
+                                                                  "publicCollectionName":  null,
+                                                                  "dataServiceEnabled":  false,
+                                                                  "dataManagementEnabled":  true,
+                                                                  "entityCategory":  null,
+                                                                  "companySpecific":  true,
+                                                                  "keyFields":  [
+                                                                                    "dataAreaId",
+                                                                                    "ShippingCarrierLegalEntityId",
+                                                                                    "ShippingCarrierId",
+                                                                                    "AddressLocationId",
+                                                                                    "AddressValidFrom"
+                                                                                ],
+                                                                  "source":  "aot-catalog",
+                                                                  "resolvedFrom":  "AOT 10.0.2790.105",
+                                                                  "resolvedAt":  "2026-12-12T16:57:44Z"
+                                                              },
                      "Shipping carrier rating profile":  {
                                                              "targetEntity":  "TMSShippingCarrierRatingProfileEntity",
                                                              "publicEntityName":  null,
@@ -19547,9 +19947,9 @@
                                       "resolvedAt":  "2026-09-10T21:44:26Z"
                                   },
                      "Sizes":  {
-                                   "targetEntity":  "EcoResProductSizeEntity",
-                                   "publicEntityName":  "ProductSize",
-                                   "publicCollectionName":  "ProductSizes",
+                                   "targetEntity":  "EcoResProductSizeV2Entity",
+                                   "publicEntityName":  "ProductSizeV2",
+                                   "publicCollectionName":  "ProductSizeV2",
                                    "dataServiceEnabled":  true,
                                    "dataManagementEnabled":  true,
                                    "entityCategory":  null,
@@ -19558,8 +19958,8 @@
                                                      "SizeId"
                                                  ],
                                    "source":  "aot-catalog",
-                                   "resolvedFrom":  "AOT 10.0.2527.174",
-                                   "resolvedAt":  "2026-09-10T21:44:26Z"
+                                   "resolvedFrom":  "AOT 10.0.2790.105 (manifest TargetEntity)",
+                                   "resolvedAt":  "2026-12-13T05:14:55Z"
                                },
                      "Skill competency":  {
                                               "targetEntity":  "HcmPersonSkillEntity",
@@ -19886,9 +20286,9 @@
                                            "resolvedAt":  "2026-09-10T21:44:26Z"
                                        },
                      "Styles":  {
-                                    "targetEntity":  "EcoResProductStyleEntity",
-                                    "publicEntityName":  "ProductStyle",
-                                    "publicCollectionName":  "ProductStyles",
+                                    "targetEntity":  "EcoResProductStyleV2Entity",
+                                    "publicEntityName":  "ProductStyleV2",
+                                    "publicCollectionName":  "ProductStyleV2",
                                     "dataServiceEnabled":  true,
                                     "dataManagementEnabled":  true,
                                     "entityCategory":  null,
@@ -19897,8 +20297,8 @@
                                                       "StyleId"
                                                   ],
                                     "source":  "aot-catalog",
-                                    "resolvedFrom":  "AOT 10.0.2527.174",
-                                    "resolvedAt":  "2026-09-10T21:44:26Z"
+                                    "resolvedFrom":  "AOT 10.0.2790.105 (manifest TargetEntity)",
+                                    "resolvedAt":  "2026-12-13T05:14:55Z"
                                 },
                      "Subcode":  {
                                      "targetEntity":  "RetailInformationSubcodeEntity",
@@ -20667,6 +21067,22 @@
                                                     "resolvedFrom":  "AOT 10.0.2527.174",
                                                     "resolvedAt":  "2026-09-10T21:44:26Z"
                                                 },
+                     "Tracking number groups V2 entity":  {
+                                                              "targetEntity":  "InventTrackingNumberGroupV2Entity",
+                                                              "publicEntityName":  null,
+                                                              "publicCollectionName":  null,
+                                                              "dataServiceEnabled":  false,
+                                                              "dataManagementEnabled":  true,
+                                                              "entityCategory":  null,
+                                                              "companySpecific":  true,
+                                                              "keyFields":  [
+                                                                                "dataAreaId",
+                                                                                "GroupCode"
+                                                                            ],
+                                                              "source":  "aot-catalog",
+                                                              "resolvedFrom":  "AOT 10.0.2790.105",
+                                                              "resolvedAt":  "2026-12-12T16:57:44Z"
+                                                          },
                      "Trade agreement journal name":  {
                                                           "targetEntity":  "PriceDiscTradeAgreementJournalNameEntity",
                                                           "publicEntityName":  "TradeAgreementJournalName",
@@ -20797,6 +21213,23 @@
                                                   "resolvedFrom":  "AOT 10.0.2527.174",
                                                   "resolvedAt":  "2026-09-10T21:44:26Z"
                                               },
+                     "Transfer order lines V2":  {
+                                                     "targetEntity":  "InventTransferOrderLineV2Entity",
+                                                     "publicEntityName":  "TransferOrderLineV2",
+                                                     "publicCollectionName":  "TransferOrderLinesV2",
+                                                     "dataServiceEnabled":  true,
+                                                     "dataManagementEnabled":  true,
+                                                     "entityCategory":  null,
+                                                     "companySpecific":  true,
+                                                     "keyFields":  [
+                                                                       "dataAreaId",
+                                                                       "TransferOrderNumber",
+                                                                       "LineNumber"
+                                                                   ],
+                                                     "source":  "aot-catalog",
+                                                     "resolvedFrom":  "AOT 10.0.2790.105",
+                                                     "resolvedAt":  "2026-12-12T16:57:44Z"
+                                                 },
                      "Transferred time and attendance activity registrations":  {
                                                                                     "targetEntity":  "JmgTransferredTimeAndAttendanceActivityRegistrationEntity",
                                                                                     "publicEntityName":  "TransferredTimeAndAttendanceActivityRegistration",
@@ -22098,6 +22531,36 @@
                                                                             "resolvedFrom":  "AOT 10.0.2527.174",
                                                                             "resolvedAt":  "2026-09-10T21:44:26Z"
                                                                         },
+                     "User defined link base URI":  {
+                                                        "targetEntity":  "UserDefinedLinkBaseUriEntity",
+                                                        "publicEntityName":  null,
+                                                        "publicCollectionName":  null,
+                                                        "dataServiceEnabled":  false,
+                                                        "dataManagementEnabled":  true,
+                                                        "entityCategory":  null,
+                                                        "companySpecific":  false,
+                                                        "keyFields":  [
+                                                                          "Name"
+                                                                      ],
+                                                        "source":  "aot-catalog",
+                                                        "resolvedFrom":  "AOT 10.0.2790.105",
+                                                        "resolvedAt":  "2026-12-12T16:57:44Z"
+                                                    },
+                     "User defined links":  {
+                                                "targetEntity":  "UserDefinedLinkEntity",
+                                                "publicEntityName":  null,
+                                                "publicCollectionName":  null,
+                                                "dataServiceEnabled":  false,
+                                                "dataManagementEnabled":  true,
+                                                "entityCategory":  null,
+                                                "companySpecific":  false,
+                                                "keyFields":  [
+                                                                  "Name"
+                                                              ],
+                                                "source":  "aot-catalog",
+                                                "resolvedFrom":  "AOT 10.0.2790.105",
+                                                "resolvedAt":  "2026-12-12T16:57:44Z"
+                                            },
                      "User groups":  {
                                          "targetEntity":  "SystemUserGroupEntity",
                                          "publicEntityName":  "UserGroup",
@@ -22941,8 +23404,8 @@
                                                                    "resolvedFrom":  "AOT 10.0.2527.174",
                                                                    "resolvedAt":  "2026-09-10T21:44:26Z"
                                                                },
-                     "Warehouse location directive line actions V2":  {
-                                                                          "targetEntity":  "WHSWarehouseLocationDirectiveLineActionV2Entity",
+                     "Warehouse location directive line actions V3":  {
+                                                                          "targetEntity":  "WHSWarehouseLocationDirectiveLineActionV3Entity",
                                                                           "publicEntityName":  null,
                                                                           "publicCollectionName":  null,
                                                                           "dataServiceEnabled":  false,
@@ -23006,8 +23469,8 @@
                                                                 "resolvedFrom":  "AOT 10.0.2527.174",
                                                                 "resolvedAt":  "2026-09-10T21:44:26Z"
                                                             },
-                     "Warehouse location directives V2":  {
-                                                              "targetEntity":  "WHSWarehouseLocationDirectiveV2Entity",
+                     "Warehouse location directives V3":  {
+                                                              "targetEntity":  "WHSWarehouseLocationDirectiveV3Entity",
                                                               "publicEntityName":  null,
                                                               "publicCollectionName":  null,
                                                               "dataServiceEnabled":  false,
@@ -23206,8 +23669,8 @@
                                                                                              "resolvedFrom":  "AOT 10.0.2527.174",
                                                                                              "resolvedAt":  "2026-09-10T21:44:26Z"
                                                                                          },
-                     "Warehouse mobile device menu item V3":  {
-                                                                  "targetEntity":  "WHSWarehouseMobileDeviceMenuItemV3Entity",
+                     "Warehouse mobile device menu item V4":  {
+                                                                  "targetEntity":  "WHSWarehouseMobileDeviceMenuItemV4Entity",
                                                                   "publicEntityName":  null,
                                                                   "publicCollectionName":  null,
                                                                   "dataServiceEnabled":  false,
@@ -23388,6 +23851,23 @@
                                                                     "resolvedFrom":  "AOT 10.0.2527.174",
                                                                     "resolvedAt":  "2026-09-10T21:44:26Z"
                                                                 },
+                     "Warehouse replenishment template lines V2":  {
+                                                                       "targetEntity":  "WHSWarehouseReplenishmentTemplateLineV2Entity",
+                                                                       "publicEntityName":  "WarehouseReplenishmentTemplateLineV2",
+                                                                       "publicCollectionName":  "WarehouseReplenishmentTemplateLinesV2",
+                                                                       "dataServiceEnabled":  true,
+                                                                       "dataManagementEnabled":  true,
+                                                                       "entityCategory":  null,
+                                                                       "companySpecific":  true,
+                                                                       "keyFields":  [
+                                                                                         "dataAreaId",
+                                                                                         "WarehouseReplenishmentTemplateId",
+                                                                                         "SequenceNumber"
+                                                                                     ],
+                                                                       "source":  "aot-catalog",
+                                                                       "resolvedFrom":  "AOT 10.0.2790.105",
+                                                                       "resolvedAt":  "2026-12-12T16:57:44Z"
+                                                                   },
                      "Warehouse replenishment templates":  {
                                                                "targetEntity":  "WHSWarehouseReplenishmentTemplateEntity",
                                                                "publicEntityName":  "WarehouseReplenishmentTemplate",
@@ -23429,8 +23909,34 @@
                                                        "resolvedFrom":  "AOT 10.0.2527.174",
                                                        "resolvedAt":  "2026-09-10T21:44:26Z"
                                                    },
-                     "Warehouse wave templates V3":  {
-                                                         "targetEntity":  "WHSWarehouseWaveTemplateV3Entity",
+                     "Warehouse stocking limits V2":  {
+                                                          "targetEntity":  "WHSWarehouseStockingLimitV2Entity",
+                                                          "publicEntityName":  "WarehouseStockingLimitV2",
+                                                          "publicCollectionName":  "WarehouseStockingLimitsV2",
+                                                          "dataServiceEnabled":  true,
+                                                          "dataManagementEnabled":  true,
+                                                          "entityCategory":  null,
+                                                          "companySpecific":  true,
+                                                          "keyFields":  [
+                                                                            "dataAreaId",
+                                                                            "WarehouseId",
+                                                                            "WarehouseLocationId",
+                                                                            "WarehouseLocationProfileId",
+                                                                            "ProductPackSizeCategoryId",
+                                                                            "ItemNumber",
+                                                                            "ProductConfigurationId",
+                                                                            "ProductSizeId",
+                                                                            "ProductColorId",
+                                                                            "ProductStyleId",
+                                                                            "ProductVersionId",
+                                                                            "QuantityLimitUnitSymbol"
+                                                                        ],
+                                                          "source":  "aot-catalog",
+                                                          "resolvedFrom":  "AOT 10.0.2790.105",
+                                                          "resolvedAt":  "2026-12-12T16:57:44Z"
+                                                      },
+                     "Warehouse wave templates V4":  {
+                                                         "targetEntity":  "WHSWarehouseWaveTemplateV4Entity",
                                                          "publicEntityName":  null,
                                                          "publicCollectionName":  null,
                                                          "dataServiceEnabled":  false,
@@ -23597,8 +24103,8 @@
                                                           "resolvedFrom":  "AOT 10.0.2527.174",
                                                           "resolvedAt":  "2026-09-10T21:44:26Z"
                                                       },
-                     "Warehouse work template V2":  {
-                                                        "targetEntity":  "WHSWarehouseWorkTemplateV2Entity",
+                     "Warehouse work template V3":  {
+                                                        "targetEntity":  "WHSWarehouseWorkTemplateV3Entity",
                                                         "publicEntityName":  null,
                                                         "publicCollectionName":  null,
                                                         "dataServiceEnabled":  false,
@@ -23779,8 +24285,8 @@
                                                "resolvedFrom":  "AOT 10.0.2527.174",
                                                "resolvedAt":  "2026-09-10T21:44:26Z"
                                            },
-                     "Wave filters V2":  {
-                                             "targetEntity":  "WHSWarehouseWaveFilterV2Entity",
+                     "Wave filters V3":  {
+                                             "targetEntity":  "WHSWarehouseWaveFilterV3Entity",
                                              "publicEntityName":  null,
                                              "publicCollectionName":  null,
                                              "dataServiceEnabled":  false,
@@ -23992,22 +24498,19 @@
                                                     "resolvedAt":  "2026-09-10T21:44:26Z"
                                                 },
                      "Worker":  {
-                                    "targetEntity":  "PayrollWorkerBenefitPlanEntity",
-                                    "publicEntityName":  "PayrollWorkerBenefitPlan",
-                                    "publicCollectionName":  "PayrollWorkerBenefitPlans",
+                                    "targetEntity":  "HcmWorkerEntity",
+                                    "publicEntityName":  "Worker",
+                                    "publicCollectionName":  "Workers",
                                     "dataServiceEnabled":  true,
                                     "dataManagementEnabled":  true,
                                     "entityCategory":  null,
                                     "companySpecific":  false,
                                     "keyFields":  [
-                                                      "PersonnelNumber",
-                                                      "LegalEntityId",
-                                                      "PeriodId",
-                                                      "PlanId"
+                                                      "PersonnelNumber"
                                                   ],
                                     "source":  "aot-catalog",
-                                    "resolvedFrom":  "AOT 10.0.2527.174",
-                                    "resolvedAt":  "2026-09-10T21:44:26Z"
+                                    "resolvedFrom":  "AOT 10.0.2790.105 (manifest TargetEntity)",
+                                    "resolvedAt":  "2026-12-13T05:14:55Z"
                                 },
                      "Worker action employment history":  {
                                                               "targetEntity":  "HcmWorkerActionEmploymentHistoryEntity",

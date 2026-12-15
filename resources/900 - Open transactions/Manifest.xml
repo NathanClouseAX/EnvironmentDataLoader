@@ -4,8 +4,8 @@
   <Description>Open sales orders, open purchase orders and transfer orders not yet shipped. Headers run before lines. Hand-authored template: the export project needs status filters, see docs/use-cases/02-open-transactions-prod-to-uat.md.</Description>
   <PackageEntityList>
     <DataManagementPackageEntityData>
-      <EntityName>Sales order headers V2</EntityName>
-      <TargetEntity>SalesOrderHeaderV2Entity</TargetEntity>
+      <EntityName>Sales order headers V4</EntityName>
+      <TargetEntity>SalesOrderHeaderV4Entity</TargetEntity>
       <ExecutionUnit>1</ExecutionUnit>
       <LevelInExecutionUnit>10</LevelInExecutionUnit>
       <SequenceInLevel>10</SequenceInLevel>
@@ -25,8 +25,8 @@
       <SequenceInLevel>10</SequenceInLevel>
     </DataManagementPackageEntityData>
     <DataManagementPackageEntityData>
-      <EntityName>Sales order lines V2</EntityName>
-      <TargetEntity>SalesOrderLineV2Entity</TargetEntity>
+      <EntityName>Sales order lines V3</EntityName>
+      <TargetEntity>SalesOrderLineV3Entity</TargetEntity>
       <ExecutionUnit>1</ExecutionUnit>
       <LevelInExecutionUnit>20</LevelInExecutionUnit>
       <SequenceInLevel>10</SequenceInLevel>
@@ -39,8 +39,8 @@
       <SequenceInLevel>10</SequenceInLevel>
     </DataManagementPackageEntityData>
     <DataManagementPackageEntityData>
-      <EntityName>Transfer order lines</EntityName>
-      <TargetEntity>InventTransferOrderLineEntity</TargetEntity>
+      <EntityName>Transfer order lines V2</EntityName>
+      <TargetEntity>InventTransferOrderLineV2Entity</TargetEntity>
       <ExecutionUnit>1</ExecutionUnit>
       <LevelInExecutionUnit>20</LevelInExecutionUnit>
       <SequenceInLevel>10</SequenceInLevel>

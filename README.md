@@ -9,6 +9,7 @@ PowerShell toolset for importing and migrating data in **Dynamics 365 Finance & 
 - [Requirements](#requirements)
 - [Repository structure](#repository-structure)
 - [Authentication](#authentication)
+- [Working directory](#working-directory)
 - [Scripts](#scripts)
   - [Invoke-BaselineImport.ps1](#invoke-baselineimportps1)
   - [Invoke-TemplateExport.ps1](#invoke-templateexportps1)
@@ -19,6 +20,7 @@ PowerShell toolset for importing and migrating data in **Dynamics 365 Finance & 
   - [Export-TemplateDefinition.ps1](#export-templatedefinitionps1)
   - [New-ODataTemplates.ps1](#new-odatatemplatesps1)
   - [Compare-EnvironmentData.ps1](#compare-environmentdataps1)
+  - [ConvertFrom-DmfPackage.ps1](#convertfrom-dmfpackageps1)
   - [Invoke-EnvironmentProbe.ps1](#invoke-environmentprobeps1)
 - [Templates](#templates)
 - [OData snapshots](#odata-snapshots)
@@ -51,10 +53,11 @@ EnvironmentDataLoader/
 ├── Get-ExecutionJobReport.ps1    Report on execution job results; surface errors for correction
 ├── Export-TemplateDefinition.ps1 Capture D365 templates (incl. Microsoft defaults) into resources/<Name>/Manifest.xml
 ├── New-ODataTemplates.ps1        Generate `<template> (OData)` variants holding only OData-reachable entities
-├── Compare-EnvironmentData.ps1   Diff two OData snapshot folders; HTML report + findings on the pipeline
+├── ConvertFrom-DmfPackage.ps1    Turn expanded DMF export packages into snapshot folders the compare reads
+├── Compare-EnvironmentData.ps1   Diff two snapshot folders; analysis or change-list HTML report + findings on the pipeline
 ├── Invoke-EnvironmentProbe.ps1   Verify the Metadata-service / OData behaviours the OData path relies on
 ├── docs/fdd/                     Functional design documents
-├── docs/use-cases/               Guides: setup between two productions; open orders into UAT; package compare
+├── docs/use-cases/               Guides: setup between two productions; open orders into UAT; package and legal entity compare
 ├── docs/custom-packages.md       How to author a template / package by hand and mark it custom
 ├── tests/                        Pester tests for lib/ (Invoke-Pester ./tests)
 ├── data/                         OData snapshots: data/<env>/<legal entity>/<Entity>.json  (git-ignored)
@@ -74,9 +77,14 @@ EnvironmentDataLoader/
     ├── DmfMetadata.ps1           Entity resolution via entity-map.json + F&O Metadata service
     ├── DmfEntityCatalog.ps1      Reads resources/entity-catalog.json and resolves labels against it
     ├── DmfPull.ps1               OData snapshot files and the _pull.json run index
+    ├── DmfPackageSnapshot.ps1    DMF package folders -> snapshot files (ConvertFrom-DmfPackage.ps1)
+    ├── DmfXlsx.ps1               Minimal .xlsx reader (no Excel, no ImportExcel)
+    ├── DmfChangeList.ps1         Change-list report for Compare-EnvironmentData.ps1 -ReportStyle ChangeList
+    ├── DmfProject.ps1            Export project lifecycle: name, pre-creation delete, post-export removal
     ├── DmfCompare.ps1            Snapshot comparison engine
     ├── DmfHtml.ps1               Shared HTML report styling
     ├── DmfOutput.ps1             Console output and transcript helpers
+    ├── DmfWorkPath.ps1           -WorkPath / DMF_WORKPATH: one folder for everything a run writes
     ├── DmfRequest.ps1            REST client with automatic retry
     ├── DmfPackage.ps1            Package discovery and entity ordering
     └── DmfZip.ps1                DMF zip inspection helpers
@@ -109,6 +117,59 @@ Entra does not let a script ask for a longer access token; the refresh token is 
 
 ---
 
+## Working directory
+
+Left to their defaults, the scripts write to four places: `$env:TEMP` (compare and job reports, probe results, logs, import zips), the current directory (`Invoke-ProjectExport.ps1` downloads and its log), the repo's `data/` (OData snapshots) and the repo's `resources/` (`entity-map.json` updates, captured and generated templates).  A run that misses one parameter leaves business data in `%TEMP%` or inside the repo.
+
+Every script therefore takes `-WorkPath <folder>`.  When it is given, or the environment variable `DMF_WORKPATH` is set (the parameter wins), every file a run writes by default goes under that one folder:
+
+```
+<WorkPath>/
+├── downloads/<environment>/   DMF export packages, one folder per environment (first label of the host name)
+├── snapshots/<env>/<LE>/      OData pulls and converted DMF packages
+├── reports/                   HTML and JSON reports, probe results
+├── logs/                      transcripts, with the same file names as before
+├── resources/                 working copy of the repo's resources/, seeded on first use
+└── temp/                      import zips built by Invoke-BaselineImport.ps1
+```
+
+| Script | Defaults that move under the work path |
+|---|---|
+| `Invoke-ProjectExport.ps1` | `-DownloadPath` to `downloads\<environment>`, `-DataPath` to `snapshots`, `-ResourcesPath` to `resources`, log to `logs` |
+| `Invoke-TemplateExport.ps1` | `-DownloadPath` to `downloads\<environment>`, log to `logs` |
+| `ConvertFrom-DmfPackage.ps1` | `-PackagePath` to `downloads\<EnvironmentName>`, `-OutPath` to `snapshots\<EnvironmentName>\<LegalEntityId>`, `-ResourcesPath` to `resources` |
+| `Compare-EnvironmentData.ps1` | `-HtmlPath` to `reports`, log to `logs`, shorthand `-DataPath` to `snapshots`, change-list `-ResourcesPath` to `resources` |
+| `Export-TemplateDefinition.ps1` | `-ResourcesPath` to `resources`, log to `logs` |
+| `New-ODataTemplates.ps1` | `-ResourcesPath` to `resources`, log to `logs` |
+| `Get-ExecutionJobReport.ps1` | `-HtmlPath` to `reports`, log to `logs` |
+| `Invoke-EnvironmentProbe.ps1` | `-OutputPath` to `reports`, log to `logs` |
+| `Invoke-BaselineImport.ps1` | `-OutputPath` (temporary zips) to `temp`, log to `logs`.  `-ResourcesPath` is input and keeps its default |
+| `Invoke-PackageUpload.ps1` | log to `logs` instead of next to the uploads |
+| `Expand-ExportedPackages.ps1` | nothing: it writes only under `-DestinationPath` and keeps no log.  The work path is shown in the header |
+| `Invoke-AcceptanceTest.ps1` | already had `-WorkPath`; it now also falls back to `DMF_WORKPATH`, and keeps its own layout |
+
+Rules:
+
+- **A parameter you pass always wins.**  `''` still means suppress: `-HtmlPath ''`, `-LogPath ''`, `-DownloadPath ''` and `-OutputPath ''` behave exactly as before.
+- **Without a work path nothing changes.**  Every script keeps the defaults in its parameter table.
+- A relative work path is resolved against the current directory.  Folders are created when they are needed; `-WhatIf` only announces download and output folders, as before.
+- **`resources\` is seeded once.**  The first run that needs it copies the repo's `resources/` into `<WorkPath>\resources` and says so on the console.  After that the copy is used as it is and never overwritten or topped up, so `entity-map.json` updates, captured templates and generated OData templates stay in the work path.  To pick up later changes from the repo, copy them in by hand or start a new work path.  Under `-WhatIf` nothing is copied and the preview reads the repo's `resources/`.
+- `ConvertFrom-DmfPackage.ps1` needs `-PackagePath` and `-OutPath` without a work path, as before.  With one, both become optional, but then `-EnvironmentName` and `-LegalEntityId` are required: they name the folders.
+- Each script prints the work path in its header, next to the other settings.
+
+```powershell
+# One folder for a whole comparison: export both environments the DMF way, convert, compare
+$env:DMF_WORKPATH = 'C:\DMF\run1'
+foreach ($url in 'https://contoso.operations.dynamics.com', 'https://contoso-uat.sandbox.operations.dynamics.com') {
+    .\Invoke-ProjectExport.ps1 -EnvironmentUrl $url -TenantId 'contoso.onmicrosoft.com' -LegalEntityId USMF -TemplateName '010 - System Setup' -Force
+}
+.\ConvertFrom-DmfPackage.ps1 -EnvironmentName contoso     -LegalEntityId USMF
+.\ConvertFrom-DmfPackage.ps1 -EnvironmentName contoso-uat -LegalEntityId USMF
+.\Compare-EnvironmentData.ps1 -Reference 'contoso/USMF' -Difference 'contoso-uat/USMF'   # report in C:\DMF\run1\reports
+```
+
+---
+
 ## Scripts
 
 ### Invoke-BaselineImport.ps1
@@ -131,9 +192,10 @@ The manifest is rebuilt before upload with optimised `ExecutionUnit / LevelInExe
 | `-LegalEntityId` | Yes | — | D365 company to import into, e.g. `DAT` |
 | `-PackageName` | No | — | Import exactly this folder without showing the menu |
 | `-ResourcesPath` | No | `./resources` | Root directory containing package subfolders |
-| `-OutputPath` | No | `$env:TEMP` | Directory for the temporary zip files |
+| `-OutputPath` | No | `$env:TEMP` | Directory for the temporary zip files; `<WorkPath>\temp` with a work path |
 | `-AuthMode` | No | `Auto` | `Auto` opens the browser on an interactive desktop and falls back to the device code; `Browser`; `DeviceCode` (SSH, servers without a browser) |
-| `-LogPath` | No | auto | Transcript log path; pass `''` to suppress |
+| `-LogPath` | No | auto | Transcript log path (`DMFImport_<timestamp>.log` in `-OutputPath`, or `<WorkPath>\logs`); pass `''` to suppress |
+| `-WorkPath` | No | `$env:DMF_WORKPATH` | [Working directory](#working-directory): the zips go to `temp\` and the log to `logs\` under it.  `-ResourcesPath` is unaffected |
 | `-PollIntervalSeconds` | No | `30` | Status check interval (5–300) |
 | `-TimeoutMinutes` | No | `60` | Per-package polling timeout (1–480) |
 | `-MaxRetries` | No | `3` | Retry limit for transient REST failures (0–10) |
@@ -198,7 +260,7 @@ Reads the list of DMF definition-group templates from a D365 environment, lets y
 >
 > The failure is per-template — the run continues and reports the rest — but on a stock environment most templates will fail this way.  **To export templates that have no matching data project, use [`Invoke-ProjectExport.ps1`](#invoke-projectexportps1)**, which builds the project from the template lines first.  List the names this script can accept with `GET /data/DataManagementDefinitionGroups`.
 >
-> `-TemplateName` also accepts a **data project name** directly — for example the `"<template> <company>"` project that `Invoke-ProjectExport.ps1` leaves behind — so an existing project can be re-exported without recreating it.
+> `-TemplateName` also accepts a **data project name** directly, so an existing project can be re-exported without recreating it.  `Invoke-ProjectExport.ps1` deletes the `"<template> <company>"` project it creates once the export is done; run it with `-KeepProject` to leave that project in place for a later re-export here.
 
 #### Parameters
 
@@ -208,9 +270,10 @@ Reads the list of DMF definition-group templates from a D365 environment, lets y
 | `-TenantId` | Yes | — | Entra tenant ID or domain |
 | `-LegalEntityId` | Yes | — | D365 company to export from |
 | `-TemplateName` | No | — | Export exactly this template (DefinitionGroupId) without showing the menu |
-| `-DownloadPath` | No | `$env:TEMP` | Directory to save downloaded zip files; pass `''` to get the URL only |
+| `-DownloadPath` | No | `$env:TEMP` | Directory to save downloaded zip files (`<WorkPath>\downloads\<environment>` with a work path); pass `''` to get the URL only |
 | `-AuthMode` | No | `Auto` | `Auto` opens the browser on an interactive desktop and falls back to the device code; `Browser`; `DeviceCode` (SSH, servers without a browser) |
-| `-LogPath` | No | auto | Transcript log path; pass `''` to suppress |
+| `-LogPath` | No | auto | Transcript log path (`DMFExport_<timestamp>.log` in `-DownloadPath`, `$env:TEMP` when that is `''`, or `<WorkPath>\logs`); pass `''` to suppress |
+| `-WorkPath` | No | `$env:DMF_WORKPATH` | [Working directory](#working-directory): downloads go to `downloads\<environment>\` and the log to `logs\` under it |
 | `-PollIntervalSeconds` | No | `30` | Status check interval (5–300) |
 | `-TimeoutMinutes` | No | `60` | Per-template polling timeout (1–480) |
 | `-MaxRetries` | No | `3` | Retry limit for transient REST failures (0–10) |
@@ -275,16 +338,22 @@ Templates come from **local folders by default** (`-TemplateSource Local`, see [
 
 The template list is filtered to the ones that suit the mode: `-Mode Dmf` hides the generated `(OData)` companions, and `-Mode OData` hides the source templates those companions replace along with any template that has nothing readable over OData.  See [OData variants](#odata-variants); `-TemplateName` bypasses the filter.
 
-Because it creates the data project itself, this script works for **every** template — including the ones `Invoke-TemplateExport.ps1` cannot export because no matching data project exists.  It is the right choice for exporting a whole environment; use it when you need a persistent, inspectable DMF project in D365 that matches the template structure, or when `Invoke-TemplateExport.ps1` fails with *"Data project ... does not exist."*
+Because it creates the data project itself, this script works for **every** template — including the ones `Invoke-TemplateExport.ps1` cannot export because no matching data project exists.  It is the right choice for exporting a whole environment, or when `Invoke-TemplateExport.ps1` fails with *"Data project ... does not exist."*  Add `-KeepProject` when you need a persistent, inspectable DMF project in D365 that matches the template structure.
 
-Note that it **writes to the source environment**: one data project is created per template, and any existing project with the same name is deleted first.  Templates that have no lines are reported as `Skipped` rather than exported.
+Note that it **writes to the source environment** while it runs: one data project is created per template, and any existing project with the same name is deleted first.  Once the template's export is over, the project it created is **deleted again**, whether the export succeeded, failed, was canceled or timed out, so an `-All` sweep of a configuration ("golden") environment does not leave one project per template behind in every copy made from it.  Only projects the run created are deleted.  A delete that fails is a warning, not a failure of the template; the end of the run lists each project that could not be removed, with the reason, so it can be deleted by hand.  `-KeepProject` keeps the projects instead, for example to re-export one later with `Invoke-TemplateExport.ps1 -TemplateName "<template> <company>"`.  Templates that have no lines are reported as `Skipped` rather than exported.
+
+Two things stay behind that the API cannot remove:
+
+- **Staging rows.**  Entities are added with `SkipStaging=Yes`; an entity that does not support it falls back to `SkipStaging=No`, and its export writes rows to the DMF staging tables.
+- **Job history.**  Every export job stays in **Data management > Job history**.  Clear it with the Data management job history cleanup feature.
 
 **Per-template flow:**
 1. Fetch all lines from `DefinitionGroupTemplateLines` for the selected template.
-2. Delete any existing DMF project named `"<TemplateId> <LegalEntityId>"` (404 is silently ignored).
+2. Delete any existing DMF project named `"<TemplateId> <LegalEntityId>"` (404 is silently ignored).  Characters D365 refuses in a project name (`( ) & . / :` and the like) become spaces and the name is cut to 60 characters, so `Leave and absence (Multiple leave types per plan - Off)` exports as project `Leave and absence Multiple leave types per plan - Off USMF`.
 3. Create a fresh export project with that name.
 4. `POST` one entity record to `DataManagementDefinitionGroupDetails` per template line.
 5. Submit `ExportToPackage`, poll for completion, download the zip and **extract it** into `<DownloadPath>\<TemplateId>-<LegalEntity>_<timestamp>\` (the zip is deleted after extraction).  The folder is a ready package: `Manifest.xml`, `PackageHeader.xml` and one xlsx per entity, importable by `Invoke-BaselineImport.ps1` and usable as a template.
+6. Delete the project created in step 3 (`DELETE /data/DataManagementDefinitionGroups('<name>')`): after the download, or after the URL is retrieved when `-DownloadPath ''`, and also after a failed, canceled or timed-out export once its execution ID has been logged.  Skipped with `-KeepProject`.  The summary shows `removed`, `kept` or `NOT REMOVED` per template.
 
 #### Parameters
 
@@ -293,24 +362,26 @@ Note that it **writes to the source environment**: one data project is created p
 | `-EnvironmentUrl` | Yes | — | D365 base URL |
 | `-TenantId` | Yes | — | Entra tenant ID or domain |
 | `-LegalEntityId` | No | prompted | D365 company to export from; prompted interactively if omitted |
-| `-TemplateName` | No | — | Process exactly this template (TemplateId) without showing the menu |
+| `-TemplateName` | No | — | Process these templates (TemplateIds, one or more) without showing the menu; one sign-in serves them all |
 | `-All` | No | off | Process every validated template without showing the menu; cannot be combined with `-TemplateName`. With `-Force` it also requires `-LegalEntityId` |
 | `-TemplateSource` | No | `Local` | `Local` lists template folders under `-ResourcesPath`; `Environment` lists the environment's validated templates |
-| `-ResourcesPath` | No | `./resources` | Root scanned for template folders; also holds `entity-map.json` |
+| `-ResourcesPath` | No | `./resources` | Root scanned for template folders; also holds `entity-map.json`.  `<WorkPath>\resources` with a work path |
 | `-Mode` | No | `Dmf` | `Dmf` creates a DMF project and exports a package; `OData` reads the entities via OData into JSON |
-| `-DataPath` | No | `./data` | OData mode: root for `<env>/<legal entity>/` snapshot folders |
+| `-DataPath` | No | `./data` | OData mode: root for `<env>/<legal entity>/` snapshot folders.  `<WorkPath>\snapshots` with a work path |
 | `-MaxRecordsPerEntity` | No | `0` | OData mode: per-entity safety cap (0 = unlimited); a capped entity is written truncated and reported as `Truncated` |
 | `-RefreshEntityMap` | No | off | OData mode: ignore cached resolutions and re-query the Metadata service (manual entries are kept) |
 | `-IncludeDisabled` | No | off | Include manifest lines marked `Disable=true` (local templates) |
-| `-DownloadPath` | No | `$PWD` | Dmf mode: directory that receives one extracted package folder per template (created if missing); pass `''` to get the URL only |
+| `-KeepProject` | No | off | Dmf mode: leave each data project in the source environment after its export instead of deleting it (needed to re-export it later with `Invoke-TemplateExport.ps1`) |
+| `-DownloadPath` | No | current directory | Dmf mode: directory that receives one extracted package folder per template (created if missing); `<WorkPath>\downloads\<environment>` with a work path; pass `''` to get the URL only |
 | `-AuthMode` | No | `Auto` | `Auto` opens the browser on an interactive desktop and falls back to the device code; `Browser`; `DeviceCode` (SSH, servers without a browser) |
-| `-LogPath` | No | auto | Transcript log path; pass `''` to suppress |
+| `-LogPath` | No | auto | Transcript log path (`DMFProjectExport_<timestamp>.log` in `-DownloadPath`, `$env:TEMP` when that is `''`, or `<WorkPath>\logs`); pass `''` to suppress |
+| `-WorkPath` | No | `$env:DMF_WORKPATH` | [Working directory](#working-directory): downloads, snapshots, resources and the log default under it |
 | `-PollIntervalSeconds` | No | `30` | Status check interval (5–300) |
 | `-TimeoutMinutes` | No | `60` | Per-template polling timeout (1–480) |
 | `-MaxRetries` | No | `3` | Retry limit for transient REST failures (0–10) |
 | `-Force` | No | off | Skip the confirmation prompt |
-| `-WhatIf` | No | off | With `-TemplateName`: no API calls at all. Without: fetches the template list (read-only) for the menu, then exits without creating or exporting |
-| `-PassThru` | No | off | Dmf mode, one object per template: `Template, TemplateId, ProjectName, LegalEntityId, Status, LinesAdded, ExecutionId, DownloadUrl, DownloadedTo, Elapsed`. OData mode, one per entity: `Templates, Entity, TargetEntity, Collection, LegalEntityId, Status, Reason, RecordCount, File, Elapsed` |
+| `-WhatIf` | No | off | With `-TemplateName`: no API calls at all. Without: fetches the template list (read-only) for the menu, then exits without creating or exporting. In Dmf mode it lists each project that would be created and, unless `-KeepProject`, removed after its export |
+| `-PassThru` | No | off | Dmf mode, one object per template: `Template, TemplateId, ProjectName, LegalEntityId, Status, LinesAdded, ExecutionId, DownloadUrl, DownloadedTo, Elapsed, ProjectRemoved` (`$true` deleted after the export; `$false` the delete failed and the project is still there; `$null` kept with `-KeepProject` or never created). OData mode, one per entity: `Templates, Entity, TargetEntity, Collection, LegalEntityId, Status, Reason, RecordCount, File, Elapsed` |
 
 With `-TemplateSource Local` and `-WhatIf` the script makes **no API calls at all** (the template list is local); with `-Mode OData -WhatIf` it additionally shows, per entity, how it would resolve from `entity-map.json` and which file would be written.
 
@@ -397,6 +468,25 @@ $results = .\Invoke-ProjectExport.ps1 `
 # Anything that did not succeed can be re-run individually with -TemplateName
 $results | Where-Object Status -notin 'Succeeded', 'Skipped' |
     Format-Table TemplateId, Status, ExecutionId
+
+# Projects that could not be removed (also listed at the end of the run)
+$results | Where-Object ProjectRemoved -eq $false | Format-Table ProjectName, Status
+```
+
+```powershell
+# Keep the project so Invoke-TemplateExport.ps1 can re-export it later
+.\Invoke-ProjectExport.ps1 `
+    -EnvironmentUrl 'https://contoso.operations.dynamics.com' `
+    -TenantId       'contoso.onmicrosoft.com' `
+    -LegalEntityId  'USMF' `
+    -TemplateName   '010 - System Setup' `
+    -KeepProject
+
+.\Invoke-TemplateExport.ps1 `
+    -EnvironmentUrl 'https://contoso.operations.dynamics.com' `
+    -TenantId       'contoso.onmicrosoft.com' `
+    -LegalEntityId  'USMF' `
+    -TemplateName   '010 - System Setup USMF'
 ```
 
 ```powershell
@@ -426,6 +516,7 @@ No D365 API calls are made — this script is entirely local.
 | `-SourcePath` | Yes | — | Directory containing downloaded `.zip` files |
 | `-DestinationPath` | No | `SourcePath` | Root directory where per-package subfolders are created |
 | `-PackageName` | No | — | Extract exactly this zip (with or without `.zip` extension) without showing the menu |
+| `-WorkPath` | No | `$env:DMF_WORKPATH` | Accepted for consistency and shown in the header; moves nothing, since this script writes only under `-DestinationPath` and keeps no log |
 | `-Force` | No | off | Delete and re-extract if the destination folder already exists |
 | `-WhatIf` | No | off | Show what would be extracted without writing any files |
 | `-PassThru` | No | off | Emit result objects: `Package, DefinitionGroupId, ExtractedTo, XlsxCount, EntityCount, Status` |
@@ -482,7 +573,8 @@ The definition group ID used in the `ImportFromPackage` call is read from `Manif
 | `-UploadPath` | Yes | — | Directory containing the `.zip` files to upload |
 | `-PackageName` | No | — | Upload exactly this zip (with or without `.zip` extension) without showing the menu |
 | `-AuthMode` | No | `Auto` | `Auto` opens the browser on an interactive desktop and falls back to the device code; `Browser`; `DeviceCode` (SSH, servers without a browser) |
-| `-LogPath` | No | auto | Transcript log path; pass `''` to suppress |
+| `-LogPath` | No | auto | Transcript log path (`DMFUpload_<timestamp>.log` in `-UploadPath`, or `<WorkPath>\logs`); pass `''` to suppress |
+| `-WorkPath` | No | `$env:DMF_WORKPATH` | [Working directory](#working-directory): the log goes to `logs\` under it instead of next to the uploads |
 | `-PollIntervalSeconds` | No | `30` | Status check interval (5–300) |
 | `-TimeoutMinutes` | No | `60` | Per-package polling timeout (1–480) |
 | `-MaxRetries` | No | `3` | Retry limit for transient REST failures (0–10) |
@@ -549,8 +641,9 @@ For any job that contains a red entity, the script additionally calls `GetExecut
 | `-EnvironmentUrl` | Yes | — | D365 base URL, e.g. `https://contoso.operations.dynamics.com` |
 | `-TenantId` | Yes | — | Entra tenant ID or domain, e.g. `contoso.onmicrosoft.com` |
 | `-AuthMode` | No | `Auto` | `Auto` opens the browser on an interactive desktop and falls back to the device code; `Browser`; `DeviceCode` (SSH, servers without a browser) |
-| `-LogPath` | No | auto | Transcript log path; pass `''` to suppress |
-| `-HtmlPath` | No | auto | HTML report path; pass `''` to suppress HTML output |
+| `-LogPath` | No | auto | Transcript log path (`$env:TEMP`, or `<WorkPath>\logs`); pass `''` to suppress |
+| `-HtmlPath` | No | auto | HTML report path (`$env:TEMP`, or `<WorkPath>\reports`); pass `''` to suppress HTML output |
+| `-WorkPath` | No | `$env:DMF_WORKPATH` | [Working directory](#working-directory): the report goes to `reports\` and the log to `logs\` under it |
 | `-MaxRetries` | No | `3` | Retry limit for transient REST failures (0–10) |
 | `-IssuesOnly` | No | off | Show only rows that need attention in both the console table and the HTML report; clean rows are still counted in the summary cards |
 | `-PassThru` | No | off | Emit enriched detail objects to the pipeline (see below) |
@@ -612,14 +705,15 @@ During capture every entity is resolved through `entity-map.json` and the F&O Me
 | `-TenantId` | Yes | — | Entra tenant ID or domain |
 | `-TemplateName` | No | — | Capture exactly this template; skips the menu |
 | `-All` | No | off | Capture every validated template; skips the menu |
-| `-ResourcesPath` | No | `./resources` | Where `<TemplateId>/` folders and `entity-map.json` are written |
+| `-ResourcesPath` | No | `./resources` | Where `<TemplateId>/` folders and `entity-map.json` are written.  `<WorkPath>\resources` with a work path |
 | `-SeedFromPath` | No | — | Folder(s) scanned recursively for `Manifest.xml` to seed the entity map; usable alone |
 | `-Force` | No | off | Overwrite an existing folder's manifest, header and sidecar (`.xlsx` files are never touched).  A folder marked `"origin": "custom"` in `template.json` is never overwritten |
 | `-NoResolve` | No | off | Skip Metadata-service resolution |
 | `-NoSidecar` | No | off | Do not write `template.json` |
 | `-Language` | No | `en-US` | Label language used for resolution |
 | `-AuthMode` | No | `Auto` | `Auto` opens the browser on an interactive desktop and falls back to the device code; `Browser`; `DeviceCode` (SSH, servers without a browser) |
-| `-LogPath` | No | auto | Transcript path; `''` suppresses |
+| `-LogPath` | No | auto | Transcript path (`$env:TEMP`, or `<WorkPath>\logs`); `''` suppresses |
+| `-WorkPath` | No | `$env:DMF_WORKPATH` | [Working directory](#working-directory): captures and `entity-map.json` go to its `resources\`, the log to `logs\` |
 | `-MaxRetries` | No | `3` | Retry limit for transient REST failures |
 | `-WhatIf` | No | off | With `-TemplateName`: no API calls; otherwise the template list is fetched for the menu and nothing is written |
 | `-PassThru` | No | off | One object per template: `TemplateId, Description, Lines, Resolved, Unresolved, Folder, Status, Elapsed` |
@@ -669,13 +763,14 @@ A template with no OData-capable entity generates nothing and is reported as `Sk
 
 | Parameter | Required | Default | Description |
 |---|---|---|---|
-| `-ResourcesPath` | No | `./resources` | Template folders plus the catalog and alternates files |
+| `-ResourcesPath` | No | `./resources` | Template folders plus the catalog and alternates files.  `<WorkPath>\resources` with a work path |
 | `-CatalogPath` | No | `<ResourcesPath>\entity-catalog.json` | Explicit catalog path |
 | `-AlternatesPath` | No | `<ResourcesPath>\entity-alternates.json` | Substitutions; without it none are made |
 | `-TemplateName` | No | all | Generate for one source template |
 | `-Suffix` | No | ` (OData)` | Folder-name suffix for the generated template |
 | `-Force` | No | off | Overwrite an existing generated folder (otherwise `Skipped-Exists`) |
-| `-LogPath` | No | auto | Transcript path; `''` suppresses |
+| `-LogPath` | No | auto | Transcript path (`$env:TEMP`, or `<WorkPath>\logs`); `''` suppresses |
+| `-WorkPath` | No | `$env:DMF_WORKPATH` | [Working directory](#working-directory): generated folders go to its `resources\`, the log to `logs\` |
 | `-WhatIf` | No | off | Coverage report only |
 | `-PassThru` | No | off | One object per template: `Template, Lines, Kept, Substituted, Dropped, Coverage, Folder, Status` |
 
@@ -689,7 +784,7 @@ Edit the file by hand to add or reject one; `status` must be `confirmed` for the
 
 ### Compare-EnvironmentData.ps1
 
-Compares two OData snapshot folders produced by `Invoke-ProjectExport.ps1 -Mode OData` and reports entities present on one side only, records added / removed / changed (by the entity's OData key stored in each file), the exact fields that moved, schema drift, and duplicate keys.  Entirely local — no sign-in.
+Compares two snapshot folders produced by `Invoke-ProjectExport.ps1 -Mode OData`, or by `ConvertFrom-DmfPackage.ps1` from DMF exports, and reports entities present on one side only or pulled on neither, records added / removed / changed (by the entity's OData key stored in each file), the exact fields that moved, schema drift, and duplicate keys.  Entirely local — no sign-in.
 
 Values are normalised before comparison unless `-Strict`: blanks equal null, `Yes`/`No` equal `true`/`false`, `1.50` equals `1.5`, ISO dates compare as instants, and the D365 "no date" sentinel (`1900-01-01`) equals null.  Ignored by default: `@odata.etag`, the `Created*` / `Modified*` audit fields, and `RecId` / `RecVersion`-style surrogates; `dataAreaId` **is** compared unless you add it to `-IgnoreFields` (useful when diffing two companies).  An ignored field is also dropped from the key.
 
@@ -714,7 +809,7 @@ Folder 1 is the baseline (Reference); rows only in folder 2 are *Added*, rows on
 |---|---|---|---|
 | `-ReferencePath` / `-DifferencePath` | one form | — | Full paths of the baseline and examined folders.  Aliases: `-Folder1` / `-Folder2`, `-Path1` / `-Path2`, `-Baseline` / `-Target` |
 | `-Reference` / `-Difference` | one form | — | `<env>/<LE>` shorthand resolved under `-DataPath` |
-| `-DataPath` | No | `./data` | Root for the shorthand form |
+| `-DataPath` | No | `./data` | Root for the shorthand form; `<WorkPath>\snapshots` with a work path |
 | `-Entity` | No | all | Entity labels, wildcards allowed |
 | `-Template` | No | all | Template (package) names, wildcards allowed; keeps the entities that either side's `_pull.json` attributes to them |
 | `-IgnoreFields` | No | — | Field names or wildcards added to the defaults |
@@ -723,13 +818,27 @@ Folder 1 is the baseline (Reference); rows only in folder 2 are *Added*, rows on
 | `-Strict` | No | off | Raw text comparison, no normalisation |
 | `-ChangesOnly` | No | off | Hide identical entities |
 | `-MaxRowsPerEntity` | No | `500` | Cap on rows rendered per entity in the HTML |
-| `-HtmlPath` | No | auto | HTML report path; `''` suppresses |
+| `-HtmlPath` | No | auto | HTML report path (`$env:TEMP`, or `<WorkPath>\reports`); `''` suppresses |
 | `-JsonPath` | No | — | Write the machine-readable delta |
-| `-LogPath` | No | auto | Transcript path; `''` suppresses |
+| `-LogPath` | No | auto | Transcript path (`$env:TEMP`, or `<WorkPath>\logs`); `''` suppresses |
+| `-WorkPath` | No | `$env:DMF_WORKPATH` | [Working directory](#working-directory): the report, log, shorthand snapshots and change-list resources default under it |
 | `-PassThru` | No | off | One object per finding: `Entity, ChangeType, Key, Field, ReferenceValue, DifferenceValue, Record` |
 | `-FailOnDifference` | No | off | Exit code 2 when any difference exists (for CI) |
+| `-ReportStyle` | No | `Analysis` | `Analysis`: the report described above, unchanged.  `ChangeList`: a work list for applying the differences by hand in the reference environment (see [Change-list report](#change-list-report)) |
+| `-ListOnly` | No | none | ChangeList only.  Entity labels, wildcards allowed, whose records are listed per side and taken as a whole from folder 2, with no field-level differences.  Typically `-ListOnly 'Workflow*'` |
+| `-DoNotApply` | No | see below | ChangeList only.  Entity labels, wildcards allowed, added to the default list of environment-specific entities shown under "Do not apply" |
+| `-NoDefaultDoNotApply` | No | off | ChangeList only.  Use only the `-DoNotApply` patterns you give |
+| `-MaskFields` | No | see below | ChangeList only.  Field names, wildcards allowed (case-insensitive), or `<entity>::<field>`, whose values show only their last 4 characters.  Added to the default list |
+| `-NoDefaultMask` | No | off | ChangeList only.  Mask only the `-MaskFields` you give |
+| `-ResourcesPath` | No | `./resources` | ChangeList only.  Folder of `<template>/template.json`, read for an entity's category when the snapshot doesn't record one.  `<WorkPath>\resources` with a work path |
 
-`ChangeType` values: `Added`, `Removed`, `Changed`, `EntityOnlyInReference`, `EntityOnlyInDifference`, `SchemaDrift`, `KeyCollision`.
+`ChangeType` values: `Added`, `Removed`, `Changed`, `EntityOnlyInReference`, `EntityOnlyInDifference`, `EntityNotPulled`, `StaleFile`, `SchemaDrift`, `KeyCollision`.
+
+- **`KeyCollision`**: records share a key.  They are all compared: equal ones are matched, and the others are *Added* or *Removed*, never *Changed*, because the key does not say which of them belong together.  Give a unique key with `-KeyOverride` to see field changes.
+- **`not pulled on either side`**: neither side could pull the entity, so it was not compared.  Both reasons are shown.
+- **`StaleFile`**: the entity's last pull failed on that side, and the file of an earlier pull was compared.
+
+The last two are warnings, not differences, so `-FailOnDifference` ignores them.
 
 #### Examples
 
@@ -748,6 +857,109 @@ Folder 1 is the baseline (Reference); rows only in folder 2 are *Added*, rows on
 # Two companies in one environment
 .\Compare-EnvironmentData.ps1 -Reference 'contoso-uat/USMF' -Difference 'contoso-uat/DAT' -IgnoreFields dataAreaId
 ```
+
+
+#### Change-list report
+
+`-ReportStyle ChangeList` writes a different HTML page to `-HtmlPath`: a work list for a configuration compare, where people then apply the differences by hand.  **Folder 1 (Reference) is the environment to change; folder 2 (Difference) is the source of truth.**  So "Added" means present in folder 2 and missing from folder 1, and the action reads "Add to reference".  The console table, `-JsonPath` and `-PassThru` outputs are the same as for the analysis report.
+
+```powershell
+# Bring UAT's setup in line with prod: UAT is changed, prod is the truth
+.\Compare-EnvironmentData.ps1 -Folder1 'C:\DMF\contoso-uat\USMF' -Folder2 'C:\DMF\contoso-prod\USMF' `
+    -ReportStyle ChangeList -ListOnly 'Workflow*' -HtmlPath 'C:\DMF\uat-changelist.html'
+```
+
+The page has the same look, filter box and `-MaxRowsPerEntity` cap as the analysis report, and five sections:
+
+| Section | What it holds |
+|---|---|
+| 1. Summary | Both folders (environment, legal entity, pull time, application version or "not recorded"); **schema drift first**, because drifted fields are not compared and not in the work list; counts per section; what the run could not see (entities on one side only or pulled on neither, and why, out-of-date files, keyless entities, key collisions, truncated pulls, templates pulled on one side only); Document and Transaction entities as counts only |
+| 2. Apply | Configuration entities (category `Parameters` or `Reference`), grouped by template, then entity.  One row per difference: template, entity, record key, field, reference value, difference value, and the action: **Add to reference** (Added), **Remove from reference** (Removed) or **Change in reference** (Changed, one row per field) |
+| 3. Review | Master data (category `Master`), and any entity whose category is unknown (labeled "Category unknown").  Counts per entity, rows in a collapsed block |
+| 4. Listed, not compared | Entities matching `-ListOnly`: which records exist on each side (by key, or the first few fields when keyless), to be taken as a whole from folder 2.  No field-level differences |
+| 5. Do not apply | Entities matching `-DoNotApply`: counts only, so nobody applies them |
+
+An entity matching `-DoNotApply` goes there even if it also matches `-ListOnly`.  An entity on one side only is never in Apply; it is listed in the Summary with the reason from the other side's `_pull.json`.
+
+**Category.** Taken from the snapshot's optional `entityCategory` envelope property (folder 2's file first; `ConvertFrom-DmfPackage.ps1` writes it, OData snapshots don't have it yet), then from an `entityCategory` on the entity's `_pull.json` entry, then from `resources/<template>/template.json` (`lines[].entityCategory`, matched by entity label) for each template the pull indexes list for the entity.  `Document` and `Transaction` are counted in the Summary; anything else not listed above goes to Review.
+
+**Do not apply, default list.** `User information`, `Security user role association`, `System security user role organization`, `System security user role organization assignment`, `Retail trial user role association`, `Microsoft Entra ID Security groups`, `Azure active directory applications`, `Batch job`, `Batch jobs history`, `Batch server schedule`, `Server configuration`.  Add your own with `-DoNotApply`; replace the list with `-NoDefaultDoNotApply -DoNotApply ...`.
+
+**Masking.** Values of masked fields show as four bullets and the last 4 characters (`••••3210`); values shorter than 5 characters are fully masked.  This applies everywhere on the page, the record key column included.  A pattern is a field name (wildcards, case-insensitive, so it also covers the upper-case DMF staging columns), or `<entity>::<field>` to mask a field only in matching entities.  Default list: `*BankAccountNumber`, `*RoutingNumber`, `*BankRegistrationNumber`, `*IBAN`, `*SWIFTCode`, `*BankContractAccount*` and `SWIFTNO` in every entity; `AccountNumber`, `ACCOUNTNUM`, `REGISTRATIONNUM` and `SWIFT` only in `*bank account*` entities, because elsewhere those names are customer, vendor or ledger account IDs, which are the keys a person needs to find the record.  Masking applies to the change-list HTML only: `-JsonPath`, `-PassThru` and the CSV you build from it still hold the full values, so treat those files accordingly.
+
+```powershell
+# Also mask a custom field; keep the defaults
+.\Compare-EnvironmentData.ps1 -Folder1 ... -Folder2 ... -ReportStyle ChangeList -MaskFields 'TaxRegistrationNumber'
+
+# Two companies in one environment, everything visible, no default do-not-apply list
+.\Compare-EnvironmentData.ps1 -Reference 'contoso-uat/DAT' -Difference 'contoso-uat/USMF' -IgnoreFields dataAreaId `
+    -ReportStyle ChangeList -NoDefaultMask -NoDefaultDoNotApply
+```
+
+---
+
+### ConvertFrom-DmfPackage.ps1
+
+Turns expanded DMF export packages into a snapshot folder in exactly the format the OData pull writes (`<Entity>.json` plus `_pull.json`), so `Compare-EnvironmentData.ps1` compares two DMF exports the same way it compares two OData pulls.  Entirely local: no sign-in, no API calls, and no Excel (the `.xlsx` files are read as zip archives of XML).
+
+Use it for the entities OData cannot reach.  The OData pull only covers OData-enabled entities; many configuration entities (ledger parameters, print management, workflow setup and so on) are not.  `Invoke-ProjectExport.ps1 -Mode Dmf` exports every entity of a template and extracts each package to `<DownloadPath>\<template>-<LE>_<yyyyMMddHHmmss>\` (`Manifest.xml`, `PackageHeader.xml`, one `.xlsx` per entity).  This script reads those folders.
+
+```powershell
+# export the same templates from both environments (one download folder per environment) ...
+.\Invoke-ProjectExport.ps1 -EnvironmentUrl 'https://contoso-prod.operations.dynamics.com' -TenantId 'contoso.onmicrosoft.com' -LegalEntityId 'USMF' -TemplateName '010 - System Setup' -Mode Dmf -DownloadPath 'C:\DMF\Downloads\contoso-prod'
+.\Invoke-ProjectExport.ps1 -EnvironmentUrl 'https://contoso-uat.sandbox.operations.dynamics.com' -TenantId 'contoso.onmicrosoft.com' -LegalEntityId 'USMF' -TemplateName '010 - System Setup' -Mode Dmf -DownloadPath 'C:\DMF\Downloads\contoso-uat'
+
+# ... convert each into a snapshot folder ...
+.\ConvertFrom-DmfPackage.ps1 -PackagePath 'C:\DMF\Downloads\contoso-prod' -OutPath 'C:\DMF\snap\contoso-prod\USMF' -LegalEntityId USMF
+.\ConvertFrom-DmfPackage.ps1 -PackagePath 'C:\DMF\Downloads\contoso-uat'  -OutPath 'C:\DMF\snap\contoso-uat\USMF'  -LegalEntityId USMF
+
+# ... and compare them like any two pulls
+.\Compare-EnvironmentData.ps1 -Folder1 'C:\DMF\snap\contoso-prod\USMF' -Folder2 'C:\DMF\snap\contoso-uat\USMF'
+```
+
+What it does with each package folder under `-PackagePath` (or with `-PackagePath` itself when it is one package):
+
+- **Company.**  Read from the folder name (`...-USMF_20261201100000`).  A download folder often holds several companies' exports; pass `-LegalEntityId` and the others are skipped (reported as `OtherCompany`).  Without it, more than one company is an error.
+- **Template.**  The manifest's `DefinitionGroupName` is the export project name, `<template> <LE>`; the company suffix is dropped.  If that does not name a folder under `-ResourcesPath`, the folder name's template part is matched against the template folders by the same name rule the export uses (`010 - System Setup` and `010-System-Setup`).  When one template was exported more than once, the newest package is used and the others are reported as `Superseded`.
+- **Data.**  Each manifest line's `InputFilePath` (`<entity label>.xlsx`, characters that are invalid in file names removed) is read: row 1 is the column names, every later non-empty row a record, every value text.  Column names stay as DMF writes them (upper-case staging names such as `CURRENCYCODE`).  An entity listed in several templates is read from the newest package that has its file, and `_pull.json` lists every template.
+- **Key.**  Key fields come from `resources/entity-map.json`, then `resources/entity-catalog.json`, and are matched to the column names without regard to case.  For a company-specific entity, a `dataAreaId` key that has no column is dropped (the folder holds one company).  If no key is known, or another key column is missing, the snapshot is written with an empty `keyFields` and compared **keyless**: only added and removed rows can be found, a changed row shows as one removed plus one added.  The run summary lists every keyless entity and why; use `-KeyOverride` on the compare to supply a key.
+- **Category.**  `entityCategory` comes from the template's `template.json` (`lines[].entityCategory`), else from `entity-map.json`, and is omitted when neither knows it.
+- **Missing data.**  An entity in a manifest whose data file is not in the package is recorded in `_pull.json` as `NoDataFile` with the reason, so the compare reports it as present on one side only, with that reason.  A line whose source format is not Excel is recorded as `Unsupported`; a file that cannot be read as `Failed`.
+
+Console output follows the other scripts: a header, one line per entity (status, records, notes), the packages used or skipped, and a summary.  Exit code 1 when any entity failed.
+
+#### Parameters
+
+| Parameter | Required | Default | Description |
+|---|---|---|---|
+| `-PackagePath` | Yes, without a work path | `<WorkPath>\downloads\<EnvironmentName>` | A folder of expanded packages for one environment, or a single package folder |
+| `-OutPath` | Yes, without a work path | `<WorkPath>\snapshots\<EnvironmentName>\<LegalEntityId>` | The snapshot folder to write (created when missing).  Use one per environment and company; an existing `_pull.json` there is merged, as the OData pull does |
+| `-ResourcesPath` | No | `./resources` | Holds `entity-map.json`, `entity-catalog.json` and the template folders (`template.json`).  `<WorkPath>\resources` with a work path |
+| `-LegalEntityId` | When the folder holds several companies, or `-PackagePath` / `-OutPath` come from the work path | from the folder names | Company to convert |
+| `-EnvironmentName` | When `-PackagePath` / `-OutPath` come from the work path | name of `-PackagePath` (its parent for a single package) | Recorded in the snapshots and `_pull.json` |
+| `-WorkPath` | No | `$env:DMF_WORKPATH` | [Working directory](#working-directory): makes `-PackagePath` and `-OutPath` optional (see above) |
+| `-WhatIf` | No | off | Read the packages and report what would be written; writes nothing |
+| `-PassThru` | No | off | One object per entity: `Package, Template, Entity, Status, RecordCount, KeyFields, Keyless, File, Reason` |
+
+#### Examples
+
+```powershell
+# Preview one package
+.\ConvertFrom-DmfPackage.ps1 -PackagePath 'C:\DMF\Downloads\contoso-uat\010-System-Setup-USMF_20261201100000' -OutPath 'C:\DMF\snap\contoso-uat\USMF' -WhatIf
+```
+
+```powershell
+# Which entities will be compared keyless
+.\ConvertFrom-DmfPackage.ps1 -PackagePath 'C:\DMF\Downloads\contoso-prod' -OutPath 'C:\DMF\snap\contoso-prod\DAT' -LegalEntityId DAT -PassThru |
+    Where-Object Keyless | Select-Object Entity, Template, Reason
+```
+
+#### Limits
+
+- Compare DMF snapshots with DMF snapshots.  Against an OData pull of the same entity, field names match without regard to case (`NAME` and `Name` are one field), but DMF and OData do not always expose the same fields, so expect some schema drift, and keys may differ (`-KeyOverride` helps).
+- Values are compared as text after the usual normalization.  D365 writes every cell as text, so `.010000` and `0.01` compare equal.  A sheet edited and saved in Excel may hold dates as serial numbers (the number format is not read) and formulas as their cached result.
+- Speed: roughly 35,000 cells a second on PowerShell 7 and several times that on Windows PowerShell 5.1 (a 20,000-row, 10-column sheet takes about 6 s and 1.5 s).
+- An entity that was converted before and has no data file this time keeps its old `<Entity>.json` in `-OutPath`; the run warns about it.  Start from an empty folder for a clean snapshot.
 
 ---
 
@@ -776,9 +988,10 @@ Runs six read-only checks against an environment to confirm the platform behavio
 | `-CompanyCollection` | No | `CustomerGroups` | Collection (entity set) name for the company-specific entity |
 | `-Language` | No | `en-US` | Label language |
 | `-SampleSize` | No | `5` | Rows sampled per probe (1–50) |
-| `-OutputPath` | No | `$env:TEMP` | Where the `.json` and `.md` files go; pass `''` for console only |
+| `-OutputPath` | No | `$env:TEMP` | Where the `.json` and `.md` files go (`<WorkPath>\reports` with a work path); pass `''` for console only |
 | `-AuthMode` | No | `Auto` | `Auto` opens the browser on an interactive desktop and falls back to the device code; `Browser`; `DeviceCode` (SSH, servers without a browser) |
-| `-LogPath` | No | auto | Transcript path; pass `''` to suppress |
+| `-LogPath` | No | auto | Transcript path (in `-OutputPath`, `$env:TEMP` when that is `''`, or `<WorkPath>\logs`); pass `''` to suppress |
+| `-WorkPath` | No | `$env:DMF_WORKPATH` | [Working directory](#working-directory): results go to `reports\` and the log to `logs\` under it |
 | `-MaxRetries` | No | `1` | Retry limit for transient REST failures (0–10) |
 | `-WhatIf` | No | off | List the requests that would be made; no sign-in, no API calls |
 | `-PassThru` | No | off | Emit one object per probe: `Id, Title, Result, Detail, ElapsedMs, Requests, Observed` |
@@ -939,11 +1152,11 @@ No sign-in is needed for that; afterwards resolution only has to look up collect
 
 ## OData snapshots
 
-`Invoke-ProjectExport.ps1 -Mode OData` writes one JSON file per entity under `data/<environment>/<legal entity>/`, where `<environment>` is the first label of the URL host (`contoso-uat.sandbox.operations.dynamics.com` → `contoso-uat`).  A re-pull overwrites in place.  The folder is git-ignored because it holds real business data.
+`Invoke-ProjectExport.ps1 -Mode OData` writes one JSON file per entity under `data/<environment>/<legal entity>/` (`<WorkPath>\snapshots\<environment>\<legal entity>\` with a [work path](#working-directory)), where `<environment>` is the first label of the URL host (`contoso-uat.sandbox.operations.dynamics.com` → `contoso-uat`).  A re-pull overwrites in place.  The folder is git-ignored because it holds real business data.
 
 ```
 data/contoso-uat/USMF/
-├── _pull.json             run index: per-entity status (Pulled, NotPublic, Unresolved, Failed, Truncated), templates, timestamps
+├── _pull.json             run index: per-entity status (Pulled, NotPublic, Unresolved, Disabled, Failed, Truncated), templates, timestamps
 ├── Currencies.json
 ├── Countryregions.json    "Country/regions" with the slash removed, as D365 names its files
 └── ...
@@ -953,17 +1166,20 @@ Each entity file carries an envelope (`entity`, `collection`, `legalEntity`, `co
 
 These folders are the input to `Compare-EnvironmentData.ps1`.
 
+**Snapshots from DMF packages.**  `ConvertFrom-DmfPackage.ps1` writes the same files from expanded DMF exports.  The envelope is identical, with `collection` and `environmentUrl` null, `pulledAt` set to the export time from the package name, and two extra properties: `source: "dmf-package"` and, when known, `entityCategory`.  Each `_pull.json` entry also carries `source`, `package` and `entityCategory`, plus `keyless` (the reason) for an entity without a usable key; `lastRun` carries `source` and the list of `packages` used.  Statuses added: `NoDataFile` (listed in a manifest, no data file in the package) and `Unsupported` (a non-Excel data file).
+
 ---
 
 ## Use cases
 
-Two end-to-end guides in `docs/use-cases/` walk through the scripts in the order a real migration uses them, with the decisions that matter at each step:
+The end-to-end guides in `docs/use-cases/` walk through the scripts in the order a real migration uses them, with the decisions that matter at each step:
 
 - **[Copy one company's setup data from one production environment to another](docs/use-cases/01-master-data-prod-to-prod.md)** — export the numbered setup templates for a company with `Invoke-ProjectExport.ps1 -All`, decide which lines must not move (number sequences, users, legal entities, system parameters), import them in dependency order with `Invoke-BaselineImport.ps1`, read the job report, and prove convergence with an OData pull of both environments and `Compare-EnvironmentData.ps1 -FailOnDifference`.
 - **[Copy open transactions from production into UAT](docs/use-cases/02-open-transactions-prod-to-uat.md)** — open sales orders, open purchase orders and unshipped transfer orders through the hand-authored `900 - Open transactions` template.  Explains where the status filters live (in the data project, not the template), how to export a filtered project repeatedly with `Invoke-TemplateExport.ps1`, what to review before importing (partial deliveries, order numbers, dates), and how to read the job report.
 - **[Compare one data package between two environments](docs/use-cases/03-compare-a-package-between-environments.md)** — pull the package from both sides with `-Mode OData`, run `Compare-EnvironmentData.ps1 -Template`, and read the console table, the per-package roll-up, the HTML report and the CSV / JSON outputs.  Covers what to ignore, key overrides, two companies in one environment, before/after snapshots, and `-FailOnDifference` as a gate.
+- **[Compare a whole legal entity between two environments](docs/use-cases/04-compare-a-legal-entity-between-environments.md)** — pull every template from both environments with `-All -Mode OData`, check what could not be pulled, compare, and keep the evidence.  Covers duplicate keys, shared entities that hold other companies' rows, and masked data in UAT.
 
-Both scenarios can start from a template of your own; [Creating a custom package](docs/custom-packages.md) shows how to author one, mark it custom, and validate it offline.  The generic [migration pipeline](#full-migration-pipeline) below is the skeleton both guides follow.
+The first two scenarios can start from a template of your own; [Creating a custom package](docs/custom-packages.md) shows how to author one, mark it custom, and validate it offline.  The generic [migration pipeline](#full-migration-pipeline) below is the skeleton both guides follow.
 
 ---
 
@@ -1229,25 +1445,63 @@ Scripts set `$Script:DmfSession = $session` once after sign-in; `Invoke-DmfReque
 | `Read-DmfPullIndex` / `Set-DmfPullIndexEntry` / `Write-DmfPullIndex` | The `_pull.json` run index |
 | `Get-DmfPullFolder` / `Get-DmfSnapshotFileName` | Paths |
 
+### DmfXlsx.ps1
+
+A minimal `.xlsx` reader (System.IO.Compression and XmlReader; no Excel, COM or ImportExcel).
+
+| Function | Description |
+|---|---|
+| `Read-DmfXlsxTable` | One sheet as `Columns` (row 1) and `Records` (one object per non-empty row, every column present, values as text).  Handles shared strings, inline strings, rich-text runs, booleans, numbers as raw text, empty cells and gaps in cell references; picks the sheet named in the manifest (`Customer_groups$`) or the first |
+| `Get-DmfXlsxSheetNames` | Sheet names in workbook order |
+| `ConvertFrom-DmfCellReference` / `ConvertTo-DmfColumnLetter` | `AB12` to a zero-based column index and back |
+
+### DmfPackageSnapshot.ps1
+
+| Function | Description |
+|---|---|
+| `Invoke-DmfPackageConversion` | The whole conversion for one environment and company (used by `ConvertFrom-DmfPackage.ps1`) |
+| `Write-DmfPackageEntitySnapshot` | `<Entity>.json`: the `Write-DmfEntitySnapshot` envelope plus `source` and `entityCategory` |
+| `Resolve-DmfPackageKeyFields` | Known key fields matched to the sheet's columns, or keyless with the reason |
+| `Resolve-DmfPackageTemplate` / `Split-DmfPackageFolderName` / `ConvertTo-DmfPackageSafeName` | Package folder and manifest to template, company and export time |
+| `Get-DmfTemplateCategoryMap` | Entity label to `entityCategory` from `template.json` |
+
+### DmfProject.ps1
+
+Lifecycle of the data projects `Invoke-ProjectExport.ps1` creates in Dmf mode: `Get-DmfProjectName`, `Get-DmfProjectUri`, `Clear-DmfExistingProject` (delete a same-named project before creating one), `Invoke-DmfProjectCleanup` (remove the project this run created, or record that it was kept; a failed DELETE is returned, never thrown), `Get-DmfProjectCleanupAction`, `Get-DmfProjectLeftover` and `Format-DmfProjectLeftover` (the end-of-run list of projects that could not be removed).
+
 ### DmfCompare.ps1
 
 | Function | Description |
 |---|---|
 | `ConvertTo-DmfComparableValue` | Value normalisation (blanks, booleans, numbers, dates, the 1900 sentinel) |
+| `Resolve-DmfDuplicateKeyRecords` | Matches the records of both sides that share one key |
 | `Compare-DmfEntityRecords` | Added / Removed / Changed / unchanged for two record sets, plus schema drift and key collisions |
+| `Get-DmfStaleFileReason` | Whether a snapshot file is left over from before a failed pull |
 | `Compare-DmfSnapshotFolders` | The same for every entity in two folders, with coverage reasons from `_pull.json` |
 | `ConvertTo-DmfCompareFindings` | Flat finding objects for CSV |
 | `Get-DmfCompareDefaultIgnores` / `Test-DmfIgnoredField` | The ignore list |
 
+Field names are matched without regard to case throughout, so a DMF column (`NAME`) and an OData property (`Name`) are one field, compared once.
+
+### DmfChangeList.ps1
+
+The change-list report (`Compare-EnvironmentData.ps1 -ReportStyle ChangeList`): `New-DmfChangeList` sorts each compared entity into Apply, Review, Listed, Do not apply or counts only, by its category and the `-ListOnly` / `-DoNotApply` patterns; `ConvertTo-DmfChangeListHtml` renders the page; `Resolve-DmfChangeListMaskPatterns`, `Test-DmfChangeListPattern` and `ConvertTo-DmfMaskedValue` handle masking; `Get-DmfChangeListDefaultMaskFields` and `Get-DmfChangeListDefaultDoNotApply` return the default lists.
+
 ### DmfHtml.ps1
 
 `ConvertTo-HtmlEncoded`, `Get-DmfReportCss` and `New-DmfHtmlDocument` — shared styling so every HTML report in the toolset looks the same and stays self-contained (no external assets).
+
+### DmfWorkPath.ps1
+
+The [working directory](#working-directory): `Get-DmfWorkPath` (`-WorkPath`, else `$env:DMF_WORKPATH`, else `$null`; relative paths resolved against the current location), `Get-DmfWorkPathFolder` (`<WorkPath>\<downloads|snapshots|reports|logs|resources|temp>`, `-Create` to make it) and `Initialize-DmfWorkResources` (copy the repo's `resources/` into `<WorkPath>\resources` once, through a staging folder; a working copy with any content is never overwritten).
 
 ---
 
 ## Tests
 
 `tests/` holds Pester 5 unit tests for the pure functions in `lib/`.  One of them reads the shipped `resources/entity-catalog.json` to confirm it still resolves a known entity.  Nothing in them talks to D365 or Entra: network calls are mocked, and fixtures under `tests/fixtures/` provide small manifests and two snapshot folders that differ in known ways.
+
+`DmfXlsx.Tests.ps1` and `DmfPackageSnapshot.Tests.ps1` build their workbooks and packages from code (`tests/fixtures/packages/New-TestPackage.ps1`) into the Pester test drive, convert two made-up environments, and assert the exact findings of the comparison.  `DmfChangeList.Tests.ps1` renders the change list from `tests/fixtures/changelist/` (two folders that differ in every section, plus a small `resources/` for the `template.json` category fallback); `DmfProject.Tests.ps1` runs `Invoke-ProjectExport.ps1` end to end with sign-in and REST calls mocked, to check that each export's data project is removed.  `DmfWorkPath.Tests.ps1` checks, for every script, that its defaults land under `-WorkPath` and that a parameter given explicitly wins; one test points `$env:TEMP` and the current directory at empty folders and asserts that the offline runs write nothing outside the work path.
 
 ```powershell
 Install-Module Pester -MinimumVersion 5.0 -Scope CurrentUser   # once
@@ -1276,7 +1530,7 @@ The suite passes on both Windows PowerShell 5.1 and PowerShell 7, which matters:
 | `-Full` | Adds `capture-all` (every template; long) |
 | `-TestDeviceCode` | Adds one sign-in with `-AuthMode DeviceCode` (you type a code) |
 | `-AllowImport` + `-ImportEnvironmentUrl` | Runs the real import and package upload into a **sandbox** and then the job report.  Refused against the source environment unless you add `-IReallyMeanTheSourceEnvironment` |
-| `-WorkPath` | Scratch root (default `$env:TEMP\DmfAcceptance_<timestamp>`); the repo's own `resources/` and `data/` are never touched |
+| `-WorkPath` | Scratch root (default `$env:DMF_WORKPATH` when set, else `$env:TEMP\DmfAcceptance_<timestamp>`); the repo's own `resources/` and `data/` are never touched |
 | `-AuthMode`, `-PollIntervalSeconds`, `-ScriptHost` | Passed through / child host (`pwsh` or `powershell`) |
 
-With `-AuthMode Auto` the browser opens once per online step.  The only thing an online run writes to the source environment is the DMF export project (`<template> <company>`) that `Invoke-ProjectExport.ps1` always creates.  The summary is printed and saved as `reports\AcceptanceReport.md` and `.json` under the work path, next to a log per step and the HTML reports the steps produced.
+With `-AuthMode Auto` the browser opens once per online step.  The only thing an online run writes to the source environment is the DMF export project (`<template> <company>`): the `dmf-export-*` steps run `Invoke-ProjectExport.ps1 -KeepProject` because `template-export` exports that project, so it stays behind.  The summary names it (and `AcceptanceReport.md` records it under "Left in source") so it can be deleted by hand.  The summary is printed and saved as `reports\AcceptanceReport.md` and `.json` under the work path, next to a log per step and the HTML reports the steps produced.

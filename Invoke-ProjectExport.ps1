@@ -19,8 +19,25 @@
        e. Submits an ExportToPackage job to D365 DMF.
        f. Polls until the job reaches a terminal status.
        g. Retrieves the blob download URL and downloads the package to -DownloadPath.
+       h. Deletes the project it created in (c), so the source environment is
+          left as it was.  This also happens when the export fails, is
+          canceled or times out (after the execution ID is logged).  A failed
+          delete is a warning, not a failure of the template.  -KeepProject
+          leaves the project in place instead.
     6. Prints a colour-coded summary table with per-template elapsed time and
-       execution IDs for follow-up in D365 Job history.
+       execution IDs for follow-up in D365 Job history, then names every
+       project this run created but could not delete, with the reason, so it
+       can be deleted by hand.
+
+    Only projects this run created are ever deleted: the pre-existing project
+    of the same name in (b), which is replaced, and the one created in (c).
+
+    What the export still leaves in the source environment (not removable
+    through the API):
+      - Entities that do not support SkipStaging=Yes fall back to
+        SkipStaging=No, so their export writes rows to the DMF staging tables.
+      - Every export job stays in Data management job history; clear it with
+        the Job history cleanup feature.
     7. Writes a timestamped transcript to -LogPath (auto-generated when omitted;
        pass an empty string to suppress transcript logging entirely).
 
@@ -38,7 +55,9 @@
     -WhatIf note:
       When -TemplateName is also supplied, no API calls are made at all.
       Otherwise the template list is fetched (read-only) to populate the menu
-      (or to resolve -All); no projects are created or exported.
+      (or to resolve -All); no projects are created or exported.  In Dmf mode
+      the preview lists each project that would be created and, unless
+      -KeepProject, removed again.
 
     All REST calls include automatic retry with exponential back-off and jitter
     (HTTP 5xx / 408 / transient network errors).  HTTP 429 throttling is handled
@@ -56,6 +75,8 @@
     DmfTemplate.ps1 -- Get-TemplateFolders, Get-TemplateInfo, ConvertTo-DmfTemplateLine
     DmfMetadata.ps1 -- Resolve-DmfEntity, entity-map.json  (OData mode)
     DmfPull.ps1     -- Invoke-DmfEntityPull, Write-DmfEntitySnapshot, _pull.json  (OData mode)
+    DmfProject.ps1  -- project name, pre-creation delete, post-export removal  (Dmf mode)
+    DmfWorkPath.ps1 -- -WorkPath / DMF_WORKPATH defaults
 
 .PARAMETER EnvironmentUrl
     Base URL of the D365 F&O environment (no trailing slash).
@@ -71,9 +92,11 @@
     Example: USMF
 
 .PARAMETER TemplateName
-    When supplied, processes this one template without the selection menu.
-    The value must match a TemplateId exactly.
+    When supplied, processes these templates without the selection menu, in
+    the order given, signing in once for all of them.  Each value must match
+    a TemplateId exactly.
     Example: '010 - System Setup'
+    Example: 'Leave and absence (Multiple leave types per plan - Off)', '010 - System Setup'
 
 .PARAMETER All
     Process every validated template in the environment without showing the
@@ -86,7 +109,9 @@
 
 .PARAMETER DownloadPath
     Directory to save the downloaded export .zip files.
-    Defaults to $env:TEMP.  Pass an empty string ('') to skip downloading.
+    Defaults to the current directory, or to <WorkPath>\downloads\<environment>
+    when a work path is in effect.  Pass an empty string ('') to skip
+    downloading.
 
 .PARAMETER AuthMode
     How to sign in.  Auto (default): open the default browser when the
@@ -96,7 +121,8 @@
 
 .PARAMETER LogPath
     Path for the run transcript log.  When omitted, a log is auto-generated in
-    DownloadPath (or $env:TEMP) as DMFProjectExport_<timestamp>.log.
+    DownloadPath (or $env:TEMP when DownloadPath is '') as
+    DMFProjectExport_<timestamp>.log; with a work path, in <WorkPath>\logs.
     Pass an empty string ('') to suppress transcript logging entirely.
 
 .PARAMETER PollIntervalSeconds
@@ -125,7 +151,8 @@
 
 .PARAMETER ResourcesPath
     Root scanned for template folders and home of entity-map.json.
-    Default: ./resources
+    Default: ./resources, or <WorkPath>\resources (seeded from ./resources on
+    first use) when a work path is in effect.
 
 .PARAMETER Mode
     Dmf (default): create a DMF project and export a package.
@@ -133,7 +160,17 @@
 
 .PARAMETER DataPath
     OData mode: root under which <environment>/<legal entity>/ is created.
-    Default: ./data  (git-ignored)
+    Default: ./data  (git-ignored), or <WorkPath>\snapshots when a work path
+    is in effect.
+
+.PARAMETER WorkPath
+    Working directory for everything this run writes.  Default:
+    $env:DMF_WORKPATH, else none.  When set, the defaults move under it:
+    -DownloadPath to downloads\<environment> (the first label of the
+    environment's host name, so two environments never mix), -DataPath to
+    snapshots\, -ResourcesPath to resources\ and the transcript to logs\.  A
+    parameter given explicitly always wins.  Without a work path nothing
+    changes.
 
 .PARAMETER MaxRecordsPerEntity
     OData mode: safety cap per entity (0 = unlimited).  An entity that hits
@@ -146,12 +183,35 @@
 .PARAMETER IncludeDisabled
     Include manifest lines marked Disable=true (local templates only).
 
+.PARAMETER KeepProject
+    Dmf mode: leave each data project in the source environment after its
+    export instead of deleting it.  Needed when the project is to be
+    re-exported later: Invoke-TemplateExport.ps1 -TemplateName accepts the
+    "<TemplateId> <LegalEntityId>" project name, but only if the project is
+    still there.  Ignored in OData mode.
+
+.PARAMETER NoDelete
+    Dmf mode: never delete anything in the source environment, for an
+    environment where only creating is allowed.  Implies -KeepProject, and a
+    template whose project name ("<TemplateId> <LegalEntityId>") already exists
+    is skipped (status ProjectExists) instead of having that project deleted
+    and re-created.  Projects the run creates are listed at the end, to be
+    deleted by hand.  Ignored in OData mode.
+
 .PARAMETER PassThru
     Return result objects to the pipeline after completion.
     Dmf mode, one per template: Template, TemplateId, ProjectName, LegalEntityId,
-    Status, LinesAdded, ExecutionId, DownloadUrl, DownloadedTo, Elapsed.
+    Status, LinesAdded, ExecutionId, DownloadUrl, DownloadedTo, Elapsed,
+    ProjectRemoved.  Status is the execution's (Succeeded, PartiallySucceeded,
+    Failed, Canceled), or TimedOut, Error, Skipped, or NoPackage (the export
+    finished but no download URL came back after retries; counted as failed).
+    ProjectRemoved: $true deleted after the export; $false the delete failed
+    and the project is still there; $null kept with -KeepProject, or never
+    created).
     OData mode, one per entity: Templates, Entity, TargetEntity, Collection,
-    LegalEntityId, Status, Reason, RecordCount, File, Elapsed.
+    LegalEntityId, Status, Reason, RecordCount, File, Elapsed.  Status is
+    Pulled, Truncated, NotPublic, Unresolved, Disabled (the entity has no
+    tables here: its configuration key is off; not a failure) or Failed.
 
 .EXAMPLE
     # Local template, DMF export (creates the project in D365 from the manifest)
@@ -206,6 +266,20 @@
         -Force
 
 .EXAMPLE
+    # Keep the project so Invoke-TemplateExport.ps1 can re-export it later
+    .\Invoke-ProjectExport.ps1 `
+        -EnvironmentUrl 'https://contoso.operations.dynamics.com' `
+        -TenantId       'contoso.onmicrosoft.com' `
+        -LegalEntityId  'USMF' `
+        -TemplateName   '010 - System Setup' `
+        -KeepProject
+    .\Invoke-TemplateExport.ps1 `
+        -EnvironmentUrl 'https://contoso.operations.dynamics.com' `
+        -TenantId       'contoso.onmicrosoft.com' `
+        -LegalEntityId  'USMF' `
+        -TemplateName   '010 - System Setup USMF'
+
+.EXAMPLE
     # WhatIf with a named template -- no API calls at all
     .\Invoke-ProjectExport.ps1 `
         -EnvironmentUrl 'https://contoso.operations.dynamics.com' `
@@ -245,7 +319,7 @@ param(
 
     [string]$LegalEntityId,
 
-    [string]$TemplateName,
+    [string[]]$TemplateName,
 
     [AllowEmptyString()]
     [string]$DownloadPath = $PWD.Path,
@@ -282,6 +356,10 @@ param(
 
     [switch]$RefreshEntityMap,
     [switch]$IncludeDisabled,
+    [switch]$KeepProject,
+    [switch]$NoDelete,
+
+    [string]$WorkPath,
 
     [switch]$Force,
     [switch]$WhatIf,
@@ -307,12 +385,20 @@ $libPath = Join-Path $PSScriptRoot 'lib'
 . (Join-Path $libPath 'DmfTemplate.ps1')
 . (Join-Path $libPath 'DmfMetadata.ps1')
 . (Join-Path $libPath 'DmfPull.ps1')
+. (Join-Path $libPath 'DmfProject.ps1')
+. (Join-Path $libPath 'DmfWorkPath.ps1')
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 # =============================================================================
 #  Pre-flight validation  (before transcript so errors surface cleanly)
 # =============================================================================
+# -WorkPath, else DMF_WORKPATH: when either is set, the defaults move under it.
+$WorkPath = Get-DmfWorkPath -WorkPath $WorkPath
+if ($WorkPath -and -not $PSBoundParameters.ContainsKey('DownloadPath')) {
+    $DownloadPath = Join-Path (Get-DmfWorkPathFolder -WorkPath $WorkPath -Kind downloads) (Get-DmfEnvironmentName -EnvironmentUrl $EnvironmentUrl)
+}
+
 # The download folder is output: create it rather than demanding it exists.
 if ($Mode -eq 'Dmf' -and $DownloadPath -ne '' -and -not (Test-Path $DownloadPath -PathType Container)) {
     if ($WhatIf) { Write-Host "Download path '$DownloadPath' does not exist; it would be created." -ForegroundColor Yellow }
@@ -320,23 +406,32 @@ if ($Mode -eq 'Dmf' -and $DownloadPath -ne '' -and -not (Test-Path $DownloadPath
 }
 
 if ($All -and $TemplateName) {
-    throw "-All and -TemplateName are mutually exclusive.  Use -All to process every template, or -TemplateName to process exactly one."
+    throw "-All and -TemplateName are mutually exclusive.  Use -All to process every template, or -TemplateName to process the ones named."
 }
 
 # Resolved here, not in the param block: on PS 5.1 $PSScriptRoot is empty
 # while defaults are evaluated for a script started with a relative path.
-if (-not $ResourcesPath) { $ResourcesPath = Join-Path $PSScriptRoot 'resources' }
-if (-not $DataPath)      { $DataPath      = Join-Path $PSScriptRoot 'data' }
+if (-not $ResourcesPath) {
+    $ResourcesPath = if ($WorkPath) { Initialize-DmfWorkResources -WorkPath $WorkPath -SourcePath (Join-Path $PSScriptRoot 'resources') -WhatIf:$WhatIf }
+                     else { Join-Path $PSScriptRoot 'resources' }
+}
+if (-not $DataPath) {
+    $DataPath = if ($WorkPath) { Get-DmfWorkPathFolder -WorkPath $WorkPath -Kind snapshots } else { Join-Path $PSScriptRoot 'data' }
+}
 
 if ($TemplateSource -eq 'Local' -and -not (Test-Path -LiteralPath $ResourcesPath -PathType Container)) {
     throw "Resources path not found: '$ResourcesPath'.  Capture templates with Export-TemplateDefinition.ps1 or use -TemplateSource Environment."
 }
 if ($Mode -eq 'OData') {
-    foreach ($ignored in 'DownloadPath', 'PollIntervalSeconds', 'TimeoutMinutes') {
+    foreach ($ignored in 'DownloadPath', 'PollIntervalSeconds', 'TimeoutMinutes', 'KeepProject', 'NoDelete') {
         if ($PSBoundParameters.ContainsKey($ignored)) { Write-Host "[WARN] -$ignored is ignored in OData mode." -ForegroundColor Yellow }
     }
 }
 $entityMapPath = Join-Path $ResourcesPath 'entity-map.json'
+
+# -NoDelete: nothing in the source environment is ever deleted, so every project is kept.
+if ($NoDelete) { $KeepProject = [System.Management.Automation.SwitchParameter]::new($true) }
+$keepText = if ($NoDelete) { 'kept (-NoDelete: nothing is deleted)' } else { 'kept (-KeepProject)' }
 
 # -All -Force signals an unattended run, but the legal entity is prompted for
 # when it is not supplied -- which would block forever with nobody watching.
@@ -360,7 +455,7 @@ try {
 # =============================================================================
 #  1.  Transcript startup
 # =============================================================================
-$logBase = if ($DownloadPath -ne '') { $DownloadPath } else { $env:TEMP }
+$logBase = if ($WorkPath) { Get-DmfWorkPathFolder -WorkPath $WorkPath -Kind logs } elseif ($DownloadPath -ne '') { $DownloadPath } else { $env:TEMP }
 if (-not $PSBoundParameters.ContainsKey('LogPath')) {
     $ts      = Get-Date -Format 'yyyyMMdd_HHmmss'
     $LogPath = Join-Path $logBase "DMFProjectExport_${ts}.log"
@@ -386,6 +481,7 @@ if ($Mode -eq 'OData') {
     Write-Info "Data path    : $DataPath"
 } elseif ($DownloadPath -ne '') { Write-Info "Download to  : $DownloadPath" }
 else                            { Write-Info 'Download     : disabled' }
+if ($WorkPath) { Write-Info "Work path    : $WorkPath" }
 if ($Script:TranscriptActive) { Write-Info "Log          : $LogPath" }
 if ($WhatIf) { Write-Warn "WhatIf active -- $(if ($Mode -eq 'OData') { 'nothing will be pulled or written' } else { 'no projects will be created or exported' })." }
 if ($Force)  { Write-Info 'Force        : confirmation prompt suppressed' }
@@ -397,30 +493,34 @@ if ($Force)  { Write-Info 'Force        : confirmation prompt suppressed' }
 # =============================================================================
 if ($WhatIf -and $TemplateName -and $TemplateSource -eq 'Environment' -and $Mode -eq 'Dmf') {
     $previewLe      = if ($LegalEntityId) { $LegalEntityId } else { '<legal-entity>' }
-    $previewProject = "$TemplateName $previewLe"
     Write-Host ''
     Write-Rule 'WhatIf -- no changes will be made'
-    Write-Host ''
-    Write-Info "Would process template  : $TemplateName"
-    Write-Info "Source legal entity     : $previewLe"
-    Write-Info "DMF project name        : $previewProject"
-    Write-Host ''
-    Write-Warn 'Template name is not validated in WhatIf mode; re-run without -WhatIf to confirm it exists.'
-    Write-Info 'No API calls made.  Remove -WhatIf to create the project and run the export.'
-    if ($PassThru) {
-        [pscustomobject]@{
-            Template     = $TemplateName
-            TemplateId   = $TemplateName
-            ProjectName  = $previewProject
-            LegalEntityId = $previewLe
-            Status       = 'WhatIf'
-            LinesAdded   = 0
-            ExecutionId  = '-'
-            DownloadUrl  = '-'
-            DownloadedTo = '-'
-            Elapsed      = '-'
+    foreach ($previewName in $TemplateName) {
+        $previewProject = Get-DmfProjectName -TemplateId $previewName -LegalEntityId $previewLe
+        Write-Host ''
+        Write-Info "Would process template  : $previewName"
+        Write-Info "Source legal entity     : $previewLe"
+        Write-Info "DMF project name        : $previewProject"
+        Write-Info "After the export        : $(if ($KeepProject) { "project $keepText" } else { 'project removed' })"
+        if ($PassThru) {
+            [pscustomobject]@{
+                Template     = $previewName
+                TemplateId   = $previewName
+                ProjectName  = $previewProject
+                LegalEntityId = $previewLe
+                Status       = 'WhatIf'
+                LinesAdded   = 0
+                ExecutionId  = '-'
+                DownloadUrl  = '-'
+                DownloadedTo = '-'
+                Elapsed      = '-'
+                ProjectRemoved = $null
+            }
         }
     }
+    Write-Host ''
+    Write-Warn 'Template names are not validated in WhatIf mode; re-run without -WhatIf to confirm they exist.'
+    Write-Info 'No API calls made.  Remove -WhatIf to create the projects and run the exports.'
     Stop-RunTranscript
     exit 0
 }
@@ -596,25 +696,28 @@ else {
 $selectedTemplates = [System.Collections.Generic.List[pscustomobject]]::new()
 
 if ($TemplateName) {
-    # ── Single-template mode (non-interactive) ──────────────────────────────
+    # ── Named templates (non-interactive) ───────────────────────────────────
     # Resolve against every local template, including the ones the mode filter
-    # hides, so an explicit name is always honoured.
+    # hides, so an explicit name is always honoured.  Every name is checked
+    # before anything runs; one sign-in then serves them all.
     $lookupPool = $(if ($allLocalTemplates.Count -gt 0) { $allLocalTemplates } else { $allTemplates })
-    $match = $lookupPool | Where-Object { $_.TemplateId -eq $TemplateName }
-    if (-not $match) {
-        $available = ($lookupPool | ForEach-Object { "    '$($_.TemplateId)'" }) -join [System.Environment]::NewLine
-        $where     = if ($TemplateSource -eq 'Local') { "under '$ResourcesPath'" } else { "in environment '$EnvironmentUrl'" }
-        throw "Template '$TemplateName' not found $where.`nAvailable templates:`n$available"
-    }
-    $selectedTemplates.Add($match)
-    Write-Info "Template : $TemplateName"
+    foreach ($name in ($TemplateName | Where-Object { $_ } | Select-Object -Unique)) {
+        $match = $lookupPool | Where-Object { $_.TemplateId -eq $name } | Select-Object -First 1
+        if (-not $match) {
+            $available = ($lookupPool | ForEach-Object { "    '$($_.TemplateId)'" }) -join [System.Environment]::NewLine
+            $where     = if ($TemplateSource -eq 'Local') { "under '$ResourcesPath'" } else { "in environment '$EnvironmentUrl'" }
+            throw "Template '$name' not found $where.`nAvailable templates:`n$available"
+        }
+        $selectedTemplates.Add($match)
+        Write-Info "Template : $name"
 
-    # Point at the better-suited template rather than silently doing less.
-    if ($Mode -eq 'OData' -and $match.PSObject.Properties['SupersededBy'] -and $match.SupersededBy) {
-        Write-Info "'$($match.SupersededBy)' is the OData companion for this template; it drops the entities that cannot be pulled."
-    }
-    if ($Mode -eq 'Dmf' -and $match.PSObject.Properties['AppliesTo'] -and $match.AppliesTo -eq 'OData') {
-        Write-Warn "'$TemplateName' is an OData companion (a subset of '$($match.SourceTemplate)'); a DMF export of it will be missing the entities that were dropped."
+        # Point at the better-suited template rather than silently doing less.
+        if ($Mode -eq 'OData' -and $match.PSObject.Properties['SupersededBy'] -and $match.SupersededBy) {
+            Write-Info "'$($match.SupersededBy)' is the OData companion for this template; it drops the entities that cannot be pulled."
+        }
+        if ($Mode -eq 'Dmf' -and $match.PSObject.Properties['AppliesTo'] -and $match.AppliesTo -eq 'OData') {
+            Write-Warn "'$name' is an OData companion (a subset of '$($match.SourceTemplate)'); a DMF export of it will be missing the entities that were dropped."
+        }
     }
 } elseif ($All) {
     # ── All-templates mode (non-interactive) ────────────────────────────────
@@ -772,21 +875,25 @@ if ($WhatIf) {
     Write-Info "Environment  : $EnvironmentUrl"
     Write-Info "Legal entity : $LegalEntityId"
     Write-Info "Templates    : $($selectedTemplates.Count)"
+    $afterExport = if ($KeepProject) { "created, then $keepText" } else { 'created, then removed after the export' }
+    if ($NoDelete) { $afterExport += '; a template whose project name already exists is skipped' }
+    Write-Info "Projects     : $afterExport"
     foreach ($tmpl in $selectedTemplates) {
-        $projectName = "$($tmpl.TemplateId) $LegalEntityId"
+        $projectName = Get-DmfProjectName -TemplateId $tmpl.TemplateId -LegalEntityId $LegalEntityId
         $meta = "project: $projectName"
         if ($tmpl.Description) { $meta += "  -- $($tmpl.Description)" }
         if ($tmpl.ValidatedOn)  { $meta += $(if ($TemplateSource -eq 'Local') { "  [$($tmpl.ValidatedOn)]" } else { "  [validated: $($tmpl.ValidatedOn)]" }) }
         Write-Detail "[$($tmpl.Index)] $meta"
     }
     Write-Host ''
+    Write-Info "Would create $($selectedTemplates.Count) project(s) and $(if ($KeepProject) { 'leave them in place' } else { 'remove each after its export' })."
     Write-Info 'No projects created or export jobs submitted.  Remove -WhatIf to proceed.'
     if ($PassThru) {
         $selectedTemplates | ForEach-Object {
             [pscustomobject]@{
                 Template      = $_.Description
                 TemplateId    = $_.TemplateId
-                ProjectName   = "$($_.TemplateId) $LegalEntityId"
+                ProjectName   = Get-DmfProjectName -TemplateId $_.TemplateId -LegalEntityId $LegalEntityId
                 LegalEntityId = $LegalEntityId
                 Status        = 'WhatIf'
                 LinesAdded    = 0
@@ -794,6 +901,7 @@ if ($WhatIf) {
                 DownloadUrl   = '-'
                 DownloadedTo  = '-'
                 Elapsed       = '-'
+                ProjectRemoved = $null
             }
         }
     }
@@ -812,6 +920,8 @@ Write-Info "Legal entity : $LegalEntityId"
 Write-Info "Templates    : $($selectedTemplates.Count)"
 if ($Mode -eq 'OData') {
     Write-Info "Data folder  : $(Get-DmfPullFolder -DataPath $DataPath -EnvironmentName (Get-DmfEnvironmentName -EnvironmentUrl $baseUrl) -LegalEntityId $LegalEntityId)"
+} else {
+    Write-Info "Projects     : $(if ($KeepProject) { "$keepText after each export" } else { 'removed after each export (-KeepProject keeps them)' })"
 }
 
 foreach ($tmpl in $selectedTemplates) {
@@ -842,6 +952,8 @@ if ($Mode -eq 'OData') {
     $legalEntity   = $LegalEntityId.ToUpperInvariant()
     $folder        = Get-DmfPullFolder -DataPath $DataPath -EnvironmentName $envName -LegalEntityId $legalEntity -Create
     $templateNames = @($selectedTemplates | ForEach-Object { [string]$_.TemplateId })
+    # Before any work: never pull OData into a folder of converted DMF packages.
+    Assert-DmfPullSource -Index (Read-DmfPullIndex -Folder $folder) -Folder $folder -Source 'odata' -PathParameter '-DataPath'
 
     $lines = @(Get-SelectedEntityLines -Templates $selectedTemplates)
     $lineByName = [hashtable]::new([System.StringComparer]::OrdinalIgnoreCase)
@@ -917,10 +1029,18 @@ if ($Mode -eq 'OData') {
         }
         catch {
             $sw.Stop()
-            $pr.Status = 'Failed'
-            $pr.Reason = $_.Exception.Message
-            Set-DmfPullIndexEntry -Index $index -EntityName $r.EntityName -Status 'Failed' -Reason $pr.Reason -Templates $tpls
-            Write-Fail "  $($r.EntityName): $($_.Exception.Message)"
+            if (Test-DmfEntityDisabledError -Message $_.Exception.Message) {
+                # Configuration key off: the entity has no tables here.  Not a failed pull.
+                $pr.Status = 'Disabled'
+                $pr.Reason = 'no tables in this environment (its configuration key is turned off)'
+                Set-DmfPullIndexEntry -Index $index -EntityName $r.EntityName -Status 'Disabled' -Reason $pr.Reason -Templates $tpls
+                Write-Info "  $($r.EntityName): $($pr.Reason)"
+            } else {
+                $pr.Status = 'Failed'
+                $pr.Reason = $_.Exception.Message
+                Set-DmfPullIndexEntry -Index $index -EntityName $r.EntityName -Status 'Failed' -Reason $pr.Reason -Templates $tpls
+                Write-Fail "  $($r.EntityName): $($_.Exception.Message)"
+            }
             Write-Verbose $_.ScriptStackTrace
         }
         $pr.Elapsed = Format-Elapsed $sw.Elapsed
@@ -933,6 +1053,7 @@ if ($Mode -eq 'OData') {
         finishedAt = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
         templates  = $templateNames
         tool       = "Invoke-ProjectExport.ps1 $($Script:Version)"
+        source     = 'odata'
     }
     Write-DmfPullIndex -Folder $folder -Index $index
 
@@ -954,10 +1075,11 @@ if ($Mode -eq 'OData') {
         $note = if ($pr.Reason -and $pr.Status -notin 'Pulled') { "  -- $($pr.Reason)" } else { '' }
         Write-Host ('  {0,-12} {1,10}  {2,-8}  {3}{4}' -f $pr.Status, $recs, $pr.Elapsed, $pr.Entity, $note) -ForegroundColor $colour
     }
-    $nPulled = @($pullResults | Where-Object { $_.Status -in 'Pulled', 'Truncated' }).Count
+    $nPulled   = @($pullResults | Where-Object { $_.Status -in 'Pulled', 'Truncated' }).Count
+    $nDisabled = @($pullResults | Where-Object { $_.Status -eq 'Disabled' }).Count
     Write-Host ''
     Write-Host $divider -ForegroundColor DarkCyan
-    Write-Host "  $nPulled pulled  |  $nNotPublic not OData-enabled  |  $($unresolved.Count) unresolved  |  $nFailed failed" -ForegroundColor $(if ($nFailed -eq 0) { 'Green' } else { 'Red' })
+    Write-Host "  $nPulled pulled  |  $nNotPublic not OData-enabled  |  $nDisabled turned off  |  $($unresolved.Count) unresolved  |  $nFailed failed" -ForegroundColor $(if ($nFailed -eq 0) { 'Green' } else { 'Red' })
     Write-Host "  Run index: $(Join-Path $folder '_pull.json')" -ForegroundColor Gray
     Write-Host $divider -ForegroundColor DarkCyan
     Write-Host ''
@@ -971,11 +1093,15 @@ if ($Mode -eq 'OData') {
 #  10.  Process templates  (-Mode Dmf)
 # =============================================================================
 $results     = [System.Collections.Generic.List[pscustomobject]]::new()
+$cleanups    = [System.Collections.Generic.List[pscustomobject]]::new()
 $scriptStart = Get-Date
 
 foreach ($tmpl in $selectedTemplates) {
     $tmplId      = $tmpl.TemplateId
-    $projectName = "$tmplId $LegalEntityId"
+    $projectName = Get-DmfProjectName -TemplateId $tmplId -LegalEntityId $LegalEntityId
+    # Set only once this run's POST has created the project; the cleanup
+    # after the export removes a project only when this is true.
+    $projectCreated = $false
     $tmplSafe    = ($projectName -replace '[^A-Za-z0-9]', '-') -replace '-{2,}', '-'
     $tmplStart   = Get-Date
     $timestamp   = Get-Date -Format 'yyyyMMddHHmmss'
@@ -990,6 +1116,7 @@ foreach ($tmpl in $selectedTemplates) {
         DownloadUrl   = '-'
         DownloadedTo  = '-'
         Elapsed       = '-'
+        ProjectRemoved = $null
     }
 
     $divider = '=' * $Script:LineWidth
@@ -1033,36 +1160,20 @@ foreach ($tmpl in $selectedTemplates) {
         Write-Info "$($rawLines.Count) line(s) found."
 
         # ── b. Delete existing project  (check first; D365 returns 400 on missing record) ───
-        Write-Step "Removing existing project  (if any)"
-
-        $encodedName    = [System.Uri]::EscapeDataString($projectName)
-        $projectExists  = $false
-        try {
-            Invoke-DmfRequest -Operation 'CheckProject' -Params @{
-                Method  = 'Get'
-                Uri     = "$baseUrl/data/DataManagementDefinitionGroups('$encodedName')"
-                Headers = $authHeaders
-            } | Out-Null
-            $projectExists = $true
-        }
-        catch {
-            # 404 = standard not-found; 400 = D365 also uses this when record is missing
-            if ($_ -match 'HTTP 404' -or $_ -match 'HTTP 400') {
-                Write-Info "No existing project -- will create fresh."
-            } else {
-                throw
+        if ($NoDelete) {
+            # Create-only environment: an existing project with this name is never touched.
+            Write-Step "Checking for an existing project  (-NoDelete)"
+            if (Test-DmfProjectExists -BaseUrl $baseUrl -ProjectName $projectName -Headers $authHeaders) {
+                Write-Warn "A data project named '$projectName' already exists.  -NoDelete: it is left alone and this template is skipped."
+                $tmplResult.Status = 'ProjectExists'
+                $results.Add($tmplResult)
+                if ($PassThru) { Write-Output $tmplResult }
+                continue
             }
-        }
-
-        if ($projectExists) {
-            # Piped to Out-Null: a DELETE returns an empty body, and without this
-            # that empty string would be the first object on the -PassThru pipeline.
-            Invoke-DmfRequest -Operation 'DeleteProject' -Params @{
-                Method  = 'Delete'
-                Uri     = "$baseUrl/data/DataManagementDefinitionGroups('$encodedName')"
-                Headers = $authHeaders
-            } | Out-Null
-            Write-Info "Deleted existing project."
+            Write-Info 'No existing project -- will create fresh.'
+        } else {
+            Write-Step "Removing existing project  (if any)"
+            [void](Clear-DmfExistingProject -BaseUrl $baseUrl -ProjectName $projectName -Headers $authHeaders)
         }
 
         # ── c. Create new export project ──────────────────────────────────────
@@ -1085,6 +1196,7 @@ foreach ($tmpl in $selectedTemplates) {
             } | ConvertTo-Json)
         } | Out-Null
 
+        $projectCreated = $true
         Write-Info "Project created."
 
         # ── d. Add entity records (one per template line) ─────────────────────
@@ -1246,19 +1358,30 @@ foreach ($tmpl in $selectedTemplates) {
         if ($lastStatus -in 'Succeeded', 'PartiallySucceeded') {
             Write-Step 'Retrieving download URL'
 
-            $urlResp = Invoke-DmfRequest -Operation 'GetExportedPackageUrl' -Params @{
-                Method      = 'Post'
-                Uri         = "$dmfBase.GetExportedPackageUrl"
-                Headers     = $authHeaders
-                ContentType = 'application/json'
-                Body        = (@{ executionId = $executionId } | ConvertTo-Json)
+            # The package can still be being written when the execution reports
+            # a final status, and GetExportedPackageUrl then answers with an
+            # empty URL.  Ask again a few times before giving up on it.
+            $urlWaits    = @(15, 30, 60)
+            $downloadUrl = $null
+            for ($urlAttempt = 0; $urlAttempt -le $urlWaits.Count; $urlAttempt++) {
+                $urlResp = Invoke-DmfRequest -Operation 'GetExportedPackageUrl' -Params @{
+                    Method      = 'Post'
+                    Uri         = "$dmfBase.GetExportedPackageUrl"
+                    Headers     = $authHeaders
+                    ContentType = 'application/json'
+                    Body        = (@{ executionId = $executionId } | ConvertTo-Json)
+                }
+                $downloadUrl = $urlResp.value
+                if (-not [string]::IsNullOrWhiteSpace($downloadUrl) -or $urlAttempt -eq $urlWaits.Count) { break }
+                Write-Info "GetExportedPackageUrl returned an empty URL; asking again in $($urlWaits[$urlAttempt])s (attempt $($urlAttempt + 2) of $($urlWaits.Count + 1))..."
+                Start-Sleep -Seconds $urlWaits[$urlAttempt]
             }
-
-            $downloadUrl = $urlResp.value
             if (-not [string]::IsNullOrWhiteSpace($downloadUrl)) {
-                $tmplResult.DownloadUrl = $downloadUrl
+                # The URL carries a read key until it expires.  Keep it in full only when the URL is the
+                # result (-DownloadPath ''); otherwise logs and -PassThru get it without the key.
+                $tmplResult.DownloadUrl = if ($DownloadPath -eq '') { $downloadUrl } else { Remove-DmfUrlSecret -Url $downloadUrl }
                 Write-Info 'Download URL retrieved.'
-                Write-Detail $downloadUrl
+                Write-Detail (Remove-DmfUrlSecret -Url $downloadUrl)
 
                 # ── h. Download and extract package ──────────────────────────
                 if ($DownloadPath -ne '') {
@@ -1287,7 +1410,11 @@ foreach ($tmpl in $selectedTemplates) {
                     }
                 }
             } else {
-                Write-Warn 'GetExportedPackageUrl returned an empty URL.'
+                # No package to download: whatever the execution reported, the
+                # template produced nothing to compare or import.
+                Write-Fail "GetExportedPackageUrl returned an empty URL after $($urlWaits.Count + 1) attempts; no package was downloaded."
+                Write-Info "Execution status was '$lastStatus'.  Review : Data management > Job history > execution ID: $executionId"
+                $tmplResult.Status = 'NoPackage'
             }
         }
 
@@ -1327,6 +1454,15 @@ foreach ($tmpl in $selectedTemplates) {
         Write-Verbose $_.ScriptStackTrace
     }
 
+    # ── i. Remove the project this run created ────────────────────────────────
+    # Runs on every path once the project exists: after the download (or the
+    # URL, with -DownloadPath ''), and after a failed, canceled or timed-out
+    # export once its execution ID is logged.  Never throws.
+    $cleanup = Invoke-DmfProjectCleanup -BaseUrl $baseUrl -ProjectName $projectName -Headers $authHeaders `
+        -Created $projectCreated -KeepProject $KeepProject.IsPresent -KeepReason $(if ($NoDelete) { '-NoDelete' } else { '-KeepProject' })
+    $tmplResult.ProjectRemoved = $cleanup.ProjectRemoved
+    $cleanups.Add($cleanup)
+
     $results.Add($tmplResult)
     if ($PassThru) { Write-Output $tmplResult }
 }
@@ -1347,9 +1483,10 @@ $projWidth    = ($results | ForEach-Object { $_.ProjectName.Length } | Measure-O
 $projWidth    = [Math]::Max(20, [Math]::Min($projWidth, $Script:LineWidth - 50))
 $statusWidth  = 20
 $elapsedWidth = 10
+$removedWidth = 11
 
-$summaryHdr = '  {0}  {1}  {2}  {3}' -f 'Status'.PadRight($statusWidth), 'Elapsed'.PadRight($elapsedWidth), 'Project Name'.PadRight($projWidth), 'Execution ID'
-$summarySep = '  {0}  {1}  {2}  {3}' -f ('-' * $statusWidth), ('-' * $elapsedWidth), ('-' * $projWidth), ('-' * 38)
+$summaryHdr = '  {0}  {1}  {2}  {3}  {4}' -f 'Status'.PadRight($statusWidth), 'Elapsed'.PadRight($elapsedWidth), 'Project Name'.PadRight($projWidth), 'Project'.PadRight($removedWidth), 'Execution ID'
+$summarySep = '  {0}  {1}  {2}  {3}  {4}' -f ('-' * $statusWidth), ('-' * $elapsedWidth), ('-' * $projWidth), ('-' * $removedWidth), ('-' * 38)
 
 Write-Host $summaryHdr -ForegroundColor White
 Write-Host $summarySep -ForegroundColor DarkGray
@@ -1370,7 +1507,12 @@ foreach ($r in $results) {
         $r.ProjectName.Substring(0, $projWidth - 3) + '...'
     } else { $r.ProjectName.PadRight($projWidth) }
 
-    $row = '  {0}  {1}  {2}  {3}' -f $r.Status.PadRight($statusWidth), $r.Elapsed.PadRight($elapsedWidth), $projTrunc, $r.ExecutionId
+    $cleanup     = $cleanups | Where-Object { $_.ProjectName -eq $r.ProjectName } | Select-Object -First 1
+    $projectNote = if ($null -eq $cleanup) { '-' } else {
+        switch ($cleanup.Action) { 'Removed' { 'removed' } 'RemoveFailed' { 'NOT REMOVED' } 'Kept' { 'kept' } default { '-' } }
+    }
+
+    $row = '  {0}  {1}  {2}  {3}  {4}' -f $r.Status.PadRight($statusWidth), $r.Elapsed.PadRight($elapsedWidth), $projTrunc, $projectNote.PadRight($removedWidth), $r.ExecutionId
     Write-Host $row -ForegroundColor $color
 }
 
@@ -1384,6 +1526,19 @@ $resultMsg   = if ($failCount -eq 0) {
     "  $successCount succeeded  |  $failCount failed."
 }
 Write-Host $resultMsg -ForegroundColor $resultColor
+
+# Projects this run created and could not delete: name each, with the reason,
+# so it can be deleted by hand.  A kept project (-KeepProject) is deliberate.
+$leftoverLines = @(Format-DmfProjectLeftover -Cleanups $cleanups.ToArray() -EnvironmentUrl $EnvironmentUrl)
+if ($leftoverLines.Count -gt 0) {
+    Write-Host ''
+    Write-Warn $leftoverLines[0]
+    foreach ($line in ($leftoverLines | Select-Object -Skip 1)) { Write-Detail $line }
+}
+$kept = @($cleanups | Where-Object { $_.Action -eq 'Kept' })
+if ($kept.Count -gt 0) {
+    Write-Info "$($kept.Count) project(s) kept in the environment ($(if ($NoDelete) { '-NoDelete; delete them by hand when done' } else { '-KeepProject' })): $(($kept | ForEach-Object { "'$($_.ProjectName)'" }) -join ', ')"
+}
 Write-Host $divider   -ForegroundColor DarkCyan
 Write-Host ''
 

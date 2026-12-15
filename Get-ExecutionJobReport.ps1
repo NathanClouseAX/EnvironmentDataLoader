@@ -36,6 +36,7 @@
     DmfRequest.ps1  -- Invoke-DmfRequest (REST client with retry)
     DmfAuth.ps1     -- Connect-DmfEnvironment, Get-DmfAuthHeaders, Test-DmfTokenExpiry
     DmfOData.ps1    -- Get-DmfODataAll (paged OData reads)
+    DmfWorkPath.ps1 -- -WorkPath / DMF_WORKPATH defaults
 
 .PARAMETER EnvironmentUrl
     Base URL of the D365 F&O environment (no trailing slash).
@@ -53,13 +54,19 @@
 
 .PARAMETER LogPath
     Path for the run transcript log.  When omitted, a log is auto-generated in
-    $env:TEMP as DMFJobReport_<timestamp>.log.  Pass an empty string ('') to
-    suppress transcript logging entirely.
+    $env:TEMP (or <WorkPath>\logs) as DMFJobReport_<timestamp>.log.  Pass an
+    empty string ('') to suppress transcript logging entirely.
 
 .PARAMETER HtmlPath
     Path for the HTML report file.  When omitted, a report is auto-generated in
-    $env:TEMP as DMFJobReport_<timestamp>.html.  Pass an empty string ('') to
-    suppress HTML output entirely.
+    $env:TEMP (or <WorkPath>\reports) as DMFJobReport_<timestamp>.html.  Pass
+    an empty string ('') to suppress HTML output entirely.
+
+.PARAMETER WorkPath
+    Working directory for everything this run writes.  Default:
+    $env:DMF_WORKPATH, else none.  When set, the HTML report defaults to
+    reports\ and the transcript to logs\ under it.  A parameter given
+    explicitly always wins.  Without a work path nothing changes.
 
 .PARAMETER MaxRetries
     Maximum number of automatic retries for transient REST failures (HTTP 5xx,
@@ -126,6 +133,8 @@ param(
 
     [switch]$IssuesOnly,
 
+    [string]$WorkPath,
+
     [switch]$PassThru
 )
 
@@ -145,6 +154,10 @@ $libPath = Join-Path $PSScriptRoot 'lib'
 . (Join-Path $libPath 'DmfRequest.ps1')
 . (Join-Path $libPath 'DmfAuth.ps1')
 . (Join-Path $libPath 'DmfOData.ps1')
+. (Join-Path $libPath 'DmfWorkPath.ps1')
+
+# -WorkPath, else DMF_WORKPATH: when either is set, the defaults move under it.
+$WorkPath = Get-DmfWorkPath -WorkPath $WorkPath
 
 # =============================================================================
 #  Script-level constants  (consumed by lib functions via $Script: scope)
@@ -200,10 +213,12 @@ function Get-LegalEntities {
 $ts = Get-Date -Format 'yyyyMMdd_HHmmss'
 
 if (-not $PSBoundParameters.ContainsKey('LogPath')) {
-    $LogPath = Join-Path $env:TEMP "DMFJobReport_${ts}.log"
+    $logBase = if ($WorkPath) { Get-DmfWorkPathFolder -WorkPath $WorkPath -Kind logs } else { $env:TEMP }
+    $LogPath = Join-Path $logBase "DMFJobReport_${ts}.log"
 }
 if (-not $PSBoundParameters.ContainsKey('HtmlPath')) {
-    $HtmlPath = Join-Path $env:TEMP "DMFJobReport_${ts}.html"
+    $reportBase = if ($WorkPath) { Get-DmfWorkPathFolder -WorkPath $WorkPath -Kind reports -Create } else { $env:TEMP }
+    $HtmlPath   = Join-Path $reportBase "DMFJobReport_${ts}.html"
 }
 
 if ($LogPath -ne '') {
@@ -220,6 +235,7 @@ Write-Banner -Title 'D365 F&O DMF Execution Job Report'
 Write-Host ''
 Write-Info "Environment  : $EnvironmentUrl"
 Write-Info "Tenant       : $TenantId"
+if ($WorkPath)                 { Write-Info "Work path    : $WorkPath" }
 if ($Script:TranscriptActive)  { Write-Info "Log          : $LogPath"  }
 if ($HtmlPath -ne '')           { Write-Info "HTML report  : $HtmlPath" }
 if ($IssuesOnly) { Write-Info 'IssuesOnly   : only records needing attention will appear in the report' }
@@ -706,6 +722,7 @@ $tbodyHtml  </tbody>
 </html>
 "@
 
+    Initialize-DmfParentFolder -Path $HtmlPath
     [System.IO.File]::WriteAllText($HtmlPath, $htmlContent, [System.Text.Encoding]::UTF8)
     Write-OK "HTML report written : $HtmlPath"
 }

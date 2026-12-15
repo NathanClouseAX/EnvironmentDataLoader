@@ -14,12 +14,12 @@ Every command below is run from the repository root.
 
 | Entity (DMF label) | AOT entity | "Open" means | Filter to apply in the export project |
 |---|---|---|---|
-| Sales order headers V2 | `SalesOrderHeaderV2Entity` | not fully invoiced, not cancelled | **Sales order status** = *Open order* (optionally **Order type** = *Sales order* to leave out journals and returns) |
-| Sales order lines V2 | `SalesOrderLineV2Entity` | line still has quantity to deliver or invoice | **Sales order line status** = *Open order* |
+| Sales order headers V4 | `SalesOrderHeaderV4Entity` | not fully invoiced, not cancelled | **Sales order status** = *Open order* (optionally **Order type** = *Sales order* to leave out journals and returns) |
+| Sales order lines V3 | `SalesOrderLineV3Entity` | line still has quantity to deliver or invoice | **Sales order line status** = *Open order* |
 | Purchase order headers V2 | `PurchPurchaseOrderHeaderV2Entity` | not fully invoiced, not cancelled | **Purchase order status** = *Open order* |
 | Purchase order lines V2 | `PurchPurchaseOrderLineV2Entity` | line still has quantity to receive or invoice | **Purchase order line status** = *Open order* |
 | Transfer order headers | `InventTransferOrderHeaderEntity` | created, nothing shipped yet | **Transfer order status** = *Created* |
-| Transfer order lines | `InventTransferOrderLineEntity` | line not shipped | **Transfer status** = *Created* |
+| Transfer order lines V2 | `InventTransferOrderLineV2Entity` | line not shipped | **Transfer status** = *Created* |
 
 Field labels can differ slightly between versions; the filter dialog in D365 shows the exact names.  Charges, notes and delivery schedules have their own entities (search *Data management → Data entities* for "charges") and can be added as further lines at level 20 if the tests need them.
 

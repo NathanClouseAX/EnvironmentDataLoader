@@ -99,9 +99,9 @@ Describe 'Entity map cache' {
 
 Describe 'Update-DmfEntityMapFromManifests' {
     It 'harvests TargetEntity pairs from manifests on disk and is idempotent' {
-        # Use the one committed package folder, not all of resources/: captured
-        # template folders come and go and would change the counts.
-        $package = Join-Path $repoRoot 'resources\010 - System Setup'
+        # Use the real D365 package manifest fixture, not resources/: template
+        # folders come and go and would change the counts.
+        $package = Join-Path $repoRoot 'tests\fixtures\real-manifest'
         $m = Get-DmfEntityMap -Path (Join-Path $tempRoot 'h.json')
         $r = Update-DmfEntityMapFromManifests -Path $package, (Join-Path $fixtures 'manifests') -Map $m
         $r.Files  | Should -Be 3

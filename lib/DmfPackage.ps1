@@ -106,6 +106,7 @@ $entityOrdering = [ordered]@{
 
     # -- EU=1  LV=10  SEQ=100 : Depends on SEQ=90 ---------------------------
     'Party contacts'                                  = @{ EU=1; LV=10; SEQ=100 }
+    'Party contacts V2'                               = @{ EU=1; LV=10; SEQ=100 }
 
     # -- EU=1  LV=10  SEQ=110 : Depends on SEQ=100 --------------------------
     'Party postal address V2'                         = @{ EU=1; LV=10; SEQ=110 }
@@ -131,6 +132,7 @@ $entityOrdering = [ordered]@{
     # -- EU=1  LV=20  SEQ=30 ------------------------------------------------
     'Advanced rule structures'                        = @{ EU=1; LV=20; SEQ=30 }
     'Consolidation groups and accounts'               = @{ EU=1; LV=20; SEQ=30 }
+    'Consolidation main accounts'                     = @{ EU=1; LV=20; SEQ=30 }
     'Financial dimension values'                      = @{ EU=1; LV=20; SEQ=30 }
     'Financial dimension value translations'          = @{ EU=1; LV=20; SEQ=30 }
     'Financial dimension sets'                        = @{ EU=1; LV=20; SEQ=30 }
@@ -160,6 +162,7 @@ $entityOrdering = [ordered]@{
     # -- EU=1  LV=20  SEQ=40 : Advanced rules + Workflow notifications -------
     'Advanced rules'                                  = @{ EU=1; LV=20; SEQ=40 }
     'Number sequence code'                            = @{ EU=1; LV=20; SEQ=40 }
+    'Number sequence code V2'                         = @{ EU=1; LV=20; SEQ=40 }
     'Workflow version notification message'           = @{ EU=1; LV=20; SEQ=40 }
     'Workflow escalation path'                        = @{ EU=1; LV=20; SEQ=40 }
     'Workflow element notification message'           = @{ EU=1; LV=20; SEQ=40 }
@@ -175,6 +178,7 @@ $entityOrdering = [ordered]@{
 
     # -- EU=1  LV=20  SEQ=50 : Number sequences + Workflow queue assignee ----
     'Number sequence references'                      = @{ EU=1; LV=20; SEQ=50 }
+    'Number sequence references V2'                   = @{ EU=1; LV=20; SEQ=50 }
     'Number sequence group'                           = @{ EU=1; LV=20; SEQ=50 }
     'Workflow work item queue assignee'               = @{ EU=1; LV=20; SEQ=50 }
 

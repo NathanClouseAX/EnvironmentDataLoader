@@ -141,8 +141,8 @@
       "reason": "not OData-enabled (IsPublic=false, WHSWarehouseWorkClassEntity)"
     },
     {
-      "entity": "Wave filters V2",
-      "reason": "not OData-enabled (IsPublic=false, WHSWarehouseWaveFilterV2Entity)"
+      "entity": "Wave filters V3",
+      "reason": "not OData-enabled (IsPublic=false, WHSWarehouseWaveFilterV3Entity)"
     },
     {
       "entity": "Warehouse replenishment request types",
@@ -205,8 +205,8 @@
       "reason": "not OData-enabled (IsPublic=false, WHSCrossDockingOpportunityPolicyDemandSourceSelectionCriteriaEntity)"
     },
     {
-      "entity": "Warehouse work template V2",
-      "reason": "not OData-enabled (IsPublic=false, WHSWarehouseWorkTemplateV2Entity)"
+      "entity": "Warehouse work template V3",
+      "reason": "not OData-enabled (IsPublic=false, WHSWarehouseWorkTemplateV3Entity)"
     },
     {
       "entity": "Cycle counting thresholds",
@@ -281,8 +281,8 @@
       "reason": "not OData-enabled (IsPublic=false, WHSWarehouseWorkExceptionEntity)"
     },
     {
-      "entity": "Warehouse mobile device menu item V3",
-      "reason": "not OData-enabled (IsPublic=false, WHSWarehouseMobileDeviceMenuItemV3Entity)"
+      "entity": "Warehouse mobile device menu item V4",
+      "reason": "not OData-enabled (IsPublic=false, WHSWarehouseMobileDeviceMenuItemV4Entity)"
     },
     {
       "entity": "Warehouse work template work line breaks",
@@ -353,12 +353,12 @@
       "reason": "not OData-enabled (IsPublic=false, WHSWarehouseMobileDeviceMenuItemDefaultDataEntity)"
     },
     {
-      "entity": "Warehouse location directives V2",
-      "reason": "not OData-enabled (IsPublic=false, WHSWarehouseLocationDirectiveV2Entity)"
+      "entity": "Warehouse location directives V3",
+      "reason": "not OData-enabled (IsPublic=false, WHSWarehouseLocationDirectiveV3Entity)"
     },
     {
-      "entity": "Warehouse wave templates V3",
-      "reason": "not OData-enabled (IsPublic=false, WHSWarehouseWaveTemplateV3Entity)"
+      "entity": "Warehouse wave templates V4",
+      "reason": "not OData-enabled (IsPublic=false, WHSWarehouseWaveTemplateV4Entity)"
     },
     {
       "entity": "Warehouse management parameters V2",
@@ -389,8 +389,8 @@
       "reason": "not OData-enabled (IsPublic=false, WHSWarehouseLocationDirectiveLineUnitOfMeasureRestrictionEntity)"
     },
     {
-      "entity": "Warehouse location directive line actions V2",
-      "reason": "not OData-enabled (IsPublic=false, WHSWarehouseLocationDirectiveLineActionV2Entity)"
+      "entity": "Warehouse location directive line actions V3",
+      "reason": "not OData-enabled (IsPublic=false, WHSWarehouseLocationDirectiveLineActionV3Entity)"
     },
     {
       "entity": "Warehouse workers",
@@ -401,24 +401,24 @@
       "reason": "not OData-enabled (IsPublic=false, WHSWarehouseMobileDeviceUserEntity)"
     },
     {
-      "entity": "Return order document routings V2",
-      "reason": "not OData-enabled (IsPublic=false, WHSReturnOrderDocumentRoutingV2Entity)"
+      "entity": "Return order document routings V3",
+      "reason": "not OData-enabled (IsPublic=false, WHSReturnOrderDocumentRoutingV3Entity)"
     },
     {
       "entity": "Warehouse mobile device user assigned warehouse",
       "reason": "not OData-enabled (IsPublic=false, WHSWarehouseMobileDeviceUserAssignedWarehouseEntity)"
     },
     {
-      "entity": "Purchase order document routings V2",
-      "reason": "not OData-enabled (IsPublic=false, WHSPurchaseOrderDocumentRoutingV2Entity)"
+      "entity": "Purchase order document routings V3",
+      "reason": "not OData-enabled (IsPublic=false, WHSPurchaseOrderDocumentRoutingV3Entity)"
     },
     {
       "entity": "Warehouse document routings V2",
       "reason": "not OData-enabled (IsPublic=false, WHSWarehouseDocumentRoutingV2Entity)"
     },
     {
-      "entity": "Sales order document routings V2",
-      "reason": "not OData-enabled (IsPublic=false, WHSSalesOrderDocumentRoutingV2Entity)"
+      "entity": "Sales order document routings V3",
+      "reason": "not OData-enabled (IsPublic=false, WHSSalesOrderDocumentRoutingV3Entity)"
     },
     {
       "entity": "Document routing printers",

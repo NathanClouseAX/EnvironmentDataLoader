@@ -1,0 +1,28 @@
+{
+    "schemaVersion":  1,
+    "templateId":  "Learning Courses",
+    "description":  "Learning Courses",
+    "capturedFrom":  "AOT 10.0.2790.105 (DMFEntityTemplateLearningCourses)",
+    "capturedAt":  "2026-12-12T16:58:29Z",
+    "capturedBy":  "Microsoft default template resource (PackagesLocalDirectory)",
+    "lines":  [
+                  {
+                      "entity":  "Courses V2",
+                      "sysModule":  "HRM",
+                      "tags":  "Courses",
+                      "entityCategory":  "Reference"
+                  },
+                  {
+                      "entity":  "Course instructors",
+                      "sysModule":  null,
+                      "tags":  "Courses",
+                      "entityCategory":  "Master"
+                  },
+                  {
+                      "entity":  "Course Instructor Assignment",
+                      "sysModule":  null,
+                      "tags":  "Courses",
+                      "entityCategory":  null
+                  }
+              ]
+}

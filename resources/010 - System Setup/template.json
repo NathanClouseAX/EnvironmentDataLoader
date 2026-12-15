@@ -2,54 +2,18 @@
     "schemaVersion":  1,
     "templateId":  "010 - System Setup",
     "description":  "System setup",
-    "capturedFrom":  "https://nclouse-prod.operations.dynamics.com",
+    "capturedFrom":  "https://contoso-prod.operations.dynamics.com",
     "capturedAt":  "2026-09-05T17:43:19Z",
     "capturedBy":  "Export-TemplateDefinition.ps1 1.0",
     "lines":  [
                   {
-                      "entity":  "Name sequences",
-                      "sysModule":  "GAB",
-                      "tags":  "Address setup",
-                      "entityCategory":  "Reference"
-                  },
-                  {
-                      "entity":  "Name affixes",
-                      "sysModule":  "GAB",
-                      "tags":  "Address setup",
-                      "entityCategory":  "Reference"
-                  },
-                  {
-                      "entity":  "Organization hierarchy type",
-                      "sysModule":  "GAB",
-                      "tags":  "Organization hierarchy",
-                      "entityCategory":  "Master"
-                  },
-                  {
-                      "entity":  "User groups",
-                      "sysModule":  "SystemAdministration",
-                      "tags":  "System users",
-                      "entityCategory":  "Master"
-                  },
-                  {
-                      "entity":  "Relationship types",
+                      "entity":  "Address and contact information purpose",
                       "sysModule":  "GAB",
                       "tags":  "Address setup",
                       "entityCategory":  "Master"
-                  },
-                  {
-                      "entity":  "Global address book parameters",
-                      "sysModule":  "GAB",
-                      "tags":  "Address setup",
-                      "entityCategory":  "Parameters"
                   },
                   {
                       "entity":  "Address books",
-                      "sysModule":  "GAB",
-                      "tags":  "Address setup",
-                      "entityCategory":  "Master"
-                  },
-                  {
-                      "entity":  "Address and contact information purpose",
                       "sysModule":  "GAB",
                       "tags":  "Address setup",
                       "entityCategory":  "Master"
@@ -61,21 +25,57 @@
                       "entityCategory":  "Master"
                   },
                   {
-                      "entity":  "Currencies",
-                      "sysModule":  "SystemAdministration",
-                      "tags":  "Currencies",
-                      "entityCategory":  "Reference"
-                  },
-                  {
                       "entity":  "Address parameters",
                       "sysModule":  "GAB",
                       "tags":  "Address setup",
                       "entityCategory":  "Parameters"
                   },
                   {
-                      "entity":  "Address format lines",
+                      "entity":  "Currencies",
+                      "sysModule":  "SystemAdministration",
+                      "tags":  "Currencies",
+                      "entityCategory":  "Reference"
+                  },
+                  {
+                      "entity":  "Global address book parameters",
                       "sysModule":  "GAB",
-                      "tags":  "Setup",
+                      "tags":  "Address setup",
+                      "entityCategory":  "Parameters"
+                  },
+                  {
+                      "entity":  "Name affixes",
+                      "sysModule":  "GAB",
+                      "tags":  "Address setup",
+                      "entityCategory":  "Reference"
+                  },
+                  {
+                      "entity":  "Name sequences",
+                      "sysModule":  "GAB",
+                      "tags":  "Address setup",
+                      "entityCategory":  "Reference"
+                  },
+                  {
+                      "entity":  "Organization hierarchy type",
+                      "sysModule":  "GAB",
+                      "tags":  "Organization hierarchy",
+                      "entityCategory":  "Master"
+                  },
+                  {
+                      "entity":  "Relationship types",
+                      "sysModule":  "GAB",
+                      "tags":  "Address setup",
+                      "entityCategory":  "Master"
+                  },
+                  {
+                      "entity":  "User groups",
+                      "sysModule":  "SystemAdministration",
+                      "tags":  "System users",
+                      "entityCategory":  "Master"
+                  },
+                  {
+                      "entity":  "Organization hierarchy purposes",
+                      "sysModule":  "GAB",
+                      "tags":  "Organization hierarchy",
                       "entityCategory":  "Master"
                   },
                   {
@@ -85,15 +85,9 @@
                       "entityCategory":  "Reference"
                   },
                   {
-                      "entity":  "Organization hierarchy purposes",
+                      "entity":  "Address format lines",
                       "sysModule":  "GAB",
-                      "tags":  "Organization hierarchy",
-                      "entityCategory":  "Master"
-                  },
-                  {
-                      "entity":  "System parameters",
-                      "sysModule":  "SystemAdministration",
-                      "tags":  "Parameters",
+                      "tags":  "Setup",
                       "entityCategory":  "Master"
                   },
                   {
@@ -103,9 +97,9 @@
                       "entityCategory":  "Master"
                   },
                   {
-                      "entity":  "States",
-                      "sysModule":  "GAB",
-                      "tags":  "Address setup",
+                      "entity":  "System parameters",
+                      "sysModule":  "SystemAdministration",
+                      "tags":  "Parameters",
                       "entityCategory":  "Master"
                   },
                   {
@@ -115,16 +109,22 @@
                       "entityCategory":  "Reference"
                   },
                   {
+                      "entity":  "States",
+                      "sysModule":  "GAB",
+                      "tags":  "Address setup",
+                      "entityCategory":  "Master"
+                  },
+                  {
                       "entity":  "Counties",
                       "sysModule":  "GAB",
                       "tags":  "Address setup",
                       "entityCategory":  "Master"
                   },
                   {
-                      "entity":  "Unit translations",
-                      "sysModule":  "ProductInformationManagement",
-                      "tags":  "Setup",
-                      "entityCategory":  "Reference"
+                      "entity":  "Cities",
+                      "sysModule":  "GAB",
+                      "tags":  "Address setup",
+                      "entityCategory":  "Master"
                   },
                   {
                       "entity":  "Unit conversions",
@@ -133,10 +133,10 @@
                       "entityCategory":  "Reference"
                   },
                   {
-                      "entity":  "Cities",
-                      "sysModule":  "GAB",
-                      "tags":  "Address setup",
-                      "entityCategory":  "Master"
+                      "entity":  "Unit translations",
+                      "sysModule":  "ProductInformationManagement",
+                      "tags":  "Setup",
+                      "entityCategory":  "Reference"
                   },
                   {
                       "entity":  "Districts V2",
@@ -187,16 +187,16 @@
                       "entityCategory":  "Master"
                   },
                   {
-                      "entity":  "Teams V2",
-                      "sysModule":  "GAB",
-                      "tags":  "Teams",
-                      "entityCategory":  "Reference"
-                  },
-                  {
                       "entity":  "User to person relationship",
                       "sysModule":  "GAB",
                       "tags":  "GAB",
                       "entityCategory":  "Master"
+                  },
+                  {
+                      "entity":  "Teams V2",
+                      "sysModule":  "GAB",
+                      "tags":  "Teams",
+                      "entityCategory":  "Reference"
                   },
                   {
                       "entity":  "Security user role association",
@@ -211,7 +211,7 @@
                       "entityCategory":  "Master"
                   },
                   {
-                      "entity":  "Party contacts",
+                      "entity":  "Party contacts V2",
                       "sysModule":  "GAB",
                       "tags":  "GAB",
                       "entityCategory":  "Master"

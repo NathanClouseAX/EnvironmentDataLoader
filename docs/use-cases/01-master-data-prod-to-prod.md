@@ -33,7 +33,7 @@ flowchart TD
 ## Before you start
 
 - **Restore point.**  Take a database backup or note the point-in-time restore window for prod2 before the first import.  DMF imports overwrite by default (`-NoOverwrite` preserves existing rows but still inserts new ones).
-- **Change window.**  Setup entities such as *System parameters*, *Number sequence code* and *Legal entities* affect every user in prod2 the moment they land.
+- **Change window.**  Setup entities such as *System parameters*, *Number sequence code V2* and *Legal entities* affect every user in prod2 the moment they land.
 - **Same company ID.**  Import into the same legal-entity ID (USMF → USMF) whenever you can.  The import runs against the legal entity you pass, so a different ID also works, but check the xlsx files for values that embed the company code (default dimensions, number-sequence codes, posting profiles named after the company) before importing.
 - **Same version.**  Entity schemas change between platform updates.  Export and import on the same, or very close, application versions, or expect a few *Changed* schema-drift rows in the compare and staging errors for renamed columns.
 - **Both environments in the same tenant** are the simplest case: one sign-in per script run.  Different tenants work too; pass the right `-TenantId` to each side.
@@ -84,7 +84,7 @@ What to expect:
 
 To move only some modules, replace `-All` with the interactive menu (omit `-All`, pick numbers or ranges) or run once per `-TemplateName`.  The numbered templates encode their dependency order — `010` before `020` before `025`, and so on — keep that order when importing.
 
-> `resources/` also holds Microsoft's newer consolidated templates (*System and shared*, *Financials*, *Supply chain management*, …).  They overlap the numbered set (all three carry *Number sequence code*, for example).  Pick one family and stay with it.
+> `resources/` also holds Microsoft's newer consolidated templates (*System and shared*, *Financials*, *Supply chain management*, …).  They overlap the numbered set (*020 - GL Shared* and *System and shared* both carry *Number sequence code V2*, for example).  Pick one family and stay with it.
 
 ---
 
@@ -94,8 +94,8 @@ Some lines in the default templates carry state that belongs to prod2, not prod1
 
 | Template line | Why it needs a decision |
 |---|---|
-| *Number sequence code* (010, 020, System and shared) | Carries the **next number** of every sequence.  Importing it resets prod2's counters to prod1's — fine for a company that has never transacted in prod2, destructive for one that has. |
-| *Number sequence references* / *Number sequence group* | Safe to move if the codes exist in prod2; import after the codes. |
+| *Number sequence code V2* (020, System and shared) | Carries the **next number** of every sequence.  Importing it resets prod2's counters to prod1's — fine for a company that has never transacted in prod2, destructive for one that has. |
+| *Number sequence references V2* / *Number sequence group* | Safe to move if the codes exist in prod2; import after the codes. |
 | *Legal entities* (010) | Creates or updates the company record itself (name, addresses, registration numbers). |
 | *User information*, *Security user role association*, *User to person relationship* (010) | prod1's users and role assignments.  Usually you want prod2's. |
 | *System parameters*, *Global address book parameters*, *Address parameters* (010) | Environment-wide, not company-wide. |

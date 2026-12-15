@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "entity": "Workflow version",
+  "targetEntity": "WorkflowVersionEntity",
+  "collection": "WorkflowVersions",
+  "environment": "contoso-gold",
+  "environmentUrl": "https://contoso-gold.sandbox.operations.dynamics.com",
+  "legalEntity": "USMF",
+  "companySpecific": true,
+  "keyFields": [
+    "dataAreaId",
+    "WorkflowId"
+  ],
+  "pulledAt": "2026-11-02T10:00:00Z",
+  "elapsedSeconds": 0.5,
+  "recordCount": 2,
+  "truncated": false,
+  "entityCategory": "Reference",
+  "fields": [
+    "dataAreaId",
+    "WorkflowId",
+    "Notes"
+  ],
+  "records": [
+    {
+      "dataAreaId": "usmf",
+      "WorkflowId": "WF-001",
+      "Notes": "Revised approval notes"
+    },
+    {
+      "dataAreaId": "usmf",
+      "WorkflowId": "WF-003",
+      "Notes": "New flow"
+    }
+  ]
+}

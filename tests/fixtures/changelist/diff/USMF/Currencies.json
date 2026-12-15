@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "entity": "Currencies",
+  "targetEntity": "CurrencyEntity",
+  "collection": "Currencies",
+  "environment": "contoso-gold",
+  "environmentUrl": "https://contoso-gold.sandbox.operations.dynamics.com",
+  "legalEntity": "USMF",
+  "companySpecific": false,
+  "keyFields": [
+    "CurrencyCode"
+  ],
+  "pulledAt": "2026-11-02T10:00:00Z",
+  "elapsedSeconds": 0.5,
+  "recordCount": 2,
+  "truncated": false,
+  "entityCategory": "Reference",
+  "fields": [
+    "@odata.etag",
+    "CurrencyCode",
+    "Name",
+    "RoundingPrecision",
+    "Symbol"
+  ],
+  "records": [
+    {
+      "@odata.etag": "W/\"d1\"",
+      "CurrencyCode": "AED",
+      "Name": "United Arab Emirates Dirham",
+      "RoundingPrecision": 0.01,
+      "Symbol": "AED"
+    },
+    {
+      "@odata.etag": "W/\"d2\"",
+      "CurrencyCode": "USD",
+      "Name": "US Dollar",
+      "RoundingPrecision": 0.01,
+      "Symbol": "USD"
+    }
+  ]
+}

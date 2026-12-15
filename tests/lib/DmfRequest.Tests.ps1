@@ -153,3 +153,32 @@ Describe 'Transient versus permanent failures' {
         Should -Invoke Start-Sleep -Times 0 -Exactly
     }
 }
+
+Describe 'Remove-DmfUrlSecret' {
+    It 'drops the query string and says so' {
+        Remove-DmfUrlSecret -Url 'https://contoso.blob.core.windows.net/c/p.zip?sv=1&sig=abc' | Should -Be 'https://contoso.blob.core.windows.net/c/p.zip?(access key removed)'
+    }
+    It 'leaves a URL without a query string, and empty input, alone' {
+        Remove-DmfUrlSecret -Url 'https://contoso.blob.core.windows.net/c/p.zip' | Should -Be 'https://contoso.blob.core.windows.net/c/p.zip'
+        Remove-DmfUrlSecret -Url '' | Should -BeNullOrEmpty
+    }
+}
+
+Describe 'Request body logging' {
+    BeforeEach {
+        Mock Invoke-RestMethod { [pscustomobject]@{ ok = $true } }
+        Mock Write-Detail {}
+    }
+    It 'logs the method and URI but not the body by default' {
+        $VerbosePreference = 'SilentlyContinue'
+        [void](Invoke-DmfRequest -Operation 'Probe' -Params @{ Method = 'Post'; Uri = 'https://contoso.operations.dynamics.com/data/X'; ContentType = 'application/json'; Body = '{"a":1}' })
+        Should -Invoke Write-Detail -ParameterFilter { $m -like '*Body:*' } -Times 0 -Exactly
+        Should -Invoke Write-Detail -ParameterFilter { $m -like '*Post https://contoso*' } -Times 1 -Exactly
+    }
+    It 'logs the body with -Verbose' {
+        $VerbosePreference = 'Continue'
+        [void](Invoke-DmfRequest -Operation 'Probe' -Params @{ Method = 'Post'; Uri = 'https://contoso.operations.dynamics.com/data/X'; ContentType = 'application/json'; Body = '{"a":1}' })
+        Should -Invoke Write-Detail -ParameterFilter { $m -like '*Body:*' } -Times 1 -Exactly
+        $VerbosePreference = 'SilentlyContinue'
+    }
+}

@@ -43,7 +43,9 @@
       job-report       Get-ExecutionJobReport.ps1 on the import environment (after 'import')
 
     Nothing is written to the source environment except the DMF export
-    project that Invoke-ProjectExport.ps1 always creates ("<template> <LE>").
+    project "<template> <LE>": the dmf-export steps run with -KeepProject so
+    that template-export can export it, which leaves it in place.  The
+    summary names it so it can be deleted by hand afterwards.
     Imports and uploads are WhatIf unless -AllowImport is given together with
     a sandbox -ImportEnvironmentUrl.
 
@@ -65,8 +67,8 @@
 
 .PARAMETER WorkPath
     Scratch root for resources/, downloads/, data/, logs/ and the report.
-    Default: $env:TEMP\DmfAcceptance_<timestamp>.  The repo's own resources/
-    and data/ are never touched.
+    Default: $env:DMF_WORKPATH when set, else $env:TEMP\DmfAcceptance_<timestamp>.
+    The repo's own resources/ and data/ are never touched.
 
 .PARAMETER Steps
     Step names (wildcards) to run.  Default: all applicable.
@@ -169,6 +171,7 @@ $ErrorActionPreference = 'Stop'
 
 $repo = $PSScriptRoot
 . (Join-Path $repo 'lib\DmfOutput.ps1')
+. (Join-Path $repo 'lib\DmfWorkPath.ps1')
 $Script:Version   = '1.0'
 $Script:LineWidth = 80
 try { $Script:LineWidth = [Math]::Min(120, [Math]::Max(80, $Host.UI.RawUI.BufferSize.Width)) } catch {}
@@ -192,6 +195,7 @@ if (-not $ScriptHost) { $ScriptHost = if ($PSVersionTable.PSVersion.Major -ge 6)
 $hostExe = if ($ScriptHost -eq 'pwsh') { 'pwsh' } else { 'powershell.exe' }
 
 $ts = Get-Date -Format 'yyyyMMdd_HHmmss'
+$WorkPath = Get-DmfWorkPath -WorkPath $WorkPath   # -WorkPath, else DMF_WORKPATH
 if (-not $WorkPath) { $WorkPath = Join-Path $env:TEMP "DmfAcceptance_$ts" }
 $dirs = @{}
 foreach ($d in 'resources', 'downloads', 'data', 'logs', 'reports', 'packages') {
@@ -447,10 +451,11 @@ if ($Full) {
 }
 
 Invoke-Step -Name 'dmf-export-local' -Title 'Invoke-ProjectExport.ps1 -TemplateSource Local -Mode Dmf' -Online -Script 'Invoke-ProjectExport.ps1' -Requires 'templateFolder' `
-    -Params ($common + @{ LegalEntityId = $LegalEntityId; TemplateName = $TemplateName; ResourcesPath = $dirs.resources; DownloadPath = $dirs.downloads; PollIntervalSeconds = $PollIntervalSeconds; Force = $true }) `
+    -Params ($common + @{ LegalEntityId = $LegalEntityId; TemplateName = $TemplateName; ResourcesPath = $dirs.resources; DownloadPath = $dirs.downloads; PollIntervalSeconds = $PollIntervalSeconds; KeepProject = $true; Force = $true }) `
     -Check {
         param($exit, $pt, $log)
         $r = $pt[0]
+        if ($r.Status -ne 'Skipped') { $state['keptProject'] = $r.ProjectName }
         if ($r.Status -notin 'Succeeded', 'PartiallySucceeded') { throw "status $($r.Status) (execution $($r.ExecutionId))" }
         if (-not (Test-Path (Join-Path $r.DownloadedTo 'Manifest.xml'))) { throw "no Manifest.xml in $($r.DownloadedTo)" }
         $xlsx = @(Get-ChildItem $r.DownloadedTo -Filter *.xlsx).Count
@@ -460,10 +465,11 @@ Invoke-Step -Name 'dmf-export-local' -Title 'Invoke-ProjectExport.ps1 -TemplateS
     }
 
 Invoke-Step -Name 'dmf-export-env' -Title 'Invoke-ProjectExport.ps1 -TemplateSource Environment -Mode Dmf' -Online -Script 'Invoke-ProjectExport.ps1' `
-    -Params ($common + @{ LegalEntityId = $LegalEntityId; TemplateName = $TemplateName; TemplateSource = 'Environment'; ResourcesPath = $dirs.resources; DownloadPath = $dirs.downloads; PollIntervalSeconds = $PollIntervalSeconds; Force = $true }) `
+    -Params ($common + @{ LegalEntityId = $LegalEntityId; TemplateName = $TemplateName; TemplateSource = 'Environment'; ResourcesPath = $dirs.resources; DownloadPath = $dirs.downloads; PollIntervalSeconds = $PollIntervalSeconds; KeepProject = $true; Force = $true }) `
     -Check {
         param($exit, $pt, $log)
         $r = $pt[0]
+        if ($r.Status -ne 'Skipped') { $state['keptProject'] = $r.ProjectName }
         if ($r.Status -notin 'Succeeded', 'PartiallySucceeded') { throw "status $($r.Status)" }
         if (-not $state.ContainsKey('dmfPackageFolder')) { $state['dmfPackageFolder'] = $r.DownloadedTo; $state['dmfProjectName'] = $r.ProjectName }
         "$($r.Status), $($r.LinesAdded) lines -> $($r.DownloadedTo)"
@@ -485,7 +491,7 @@ Invoke-Step -Name 'template-export' -Title 'Invoke-TemplateExport.ps1 against th
     }
 
 Invoke-Step -Name 'expand' -Title 'Expand-ExportedPackages.ps1 on that zip' -Script 'Expand-ExportedPackages.ps1' -Requires 'zip' `
-    -Params { @{ SourcePath = $dirs.downloads; DestinationPath = $dirs.packages; PackageName = [System.IO.Path]::GetFileNameWithoutExtension([string]$state['zip']); Force = $true } } `
+    -Params { @{ SourcePath = $dirs.downloads; DestinationPath = $dirs.packages; PackageName = (([string]$state['zip']) -replace '^.*[\\/]', '' -replace '\.zip$', ''); Force = $true } } `
     -Check {
         param($exit, $pt, $log)
         $r = $pt[0]
@@ -595,6 +601,9 @@ $nFail = @($results | Where-Object Status -eq 'FAIL').Count
 $nSkip = @($results | Where-Object Status -in 'SKIP', 'PLANNED').Count
 Write-Host ''
 Write-Host "  PASS $nPass   FAIL $nFail   SKIP $nSkip" -ForegroundColor $(if ($nFail) { 'Red' } else { 'Green' })
+# The dmf-export steps keep their project (-KeepProject) for template-export.
+$keptNote = if ($state.ContainsKey('keptProject')) { "DMF project '$($state['keptProject'])' was kept in $EnvironmentUrl for template-export; delete it by hand (Data management > Data projects)." } else { '' }
+if ($keptNote) { Write-Warn $keptNote }
 
 if (-not $WhatIf) {
     $md = [System.Text.StringBuilder]::new()
@@ -610,6 +619,7 @@ if (-not $WhatIf) {
     [void]$md.AppendLine("| Host | $hostExe $($PSVersionTable.PSVersion) |")
     [void]$md.AppendLine("| Work path | $tick$WorkPath$tick |")
     [void]$md.AppendLine("| Result | PASS $nPass / FAIL $nFail / SKIP $nSkip |")
+    if ($keptNote) { [void]$md.AppendLine("| Left in source | $keptNote |") }
     [void]$md.AppendLine()
     [void]$md.AppendLine('| Step | Status | Elapsed | Detail | Log |')
     [void]$md.AppendLine('|---|---|---|---|---|')

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "entity": "Currencies",
+  "targetEntity": "CurrencyEntity",
+  "collection": "Currencies",
+  "environment": "contoso-test",
+  "environmentUrl": "https://contoso-test.sandbox.operations.dynamics.com",
+  "legalEntity": "USMF",
+  "companySpecific": false,
+  "keyFields": [
+    "CurrencyCode"
+  ],
+  "pulledAt": "2026-11-01T10:00:00Z",
+  "elapsedSeconds": 0.5,
+  "recordCount": 2,
+  "truncated": false,
+  "entityCategory": "Reference",
+  "fields": [
+    "@odata.etag",
+    "CurrencyCode",
+    "Name",
+    "RoundingPrecision"
+  ],
+  "records": [
+    {
+      "@odata.etag": "W/\"r1\"",
+      "CurrencyCode": "AED",
+      "Name": "UAE Dirham",
+      "RoundingPrecision": 0.01
+    },
+    {
+      "@odata.etag": "W/\"r2\"",
+      "CurrencyCode": "OLD",
+      "Name": "Retired currency",
+      "RoundingPrecision": 1
+    }
+  ]
+}

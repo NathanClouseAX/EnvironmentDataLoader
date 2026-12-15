@@ -2,7 +2,7 @@
     "schemaVersion":  1,
     "templateId":  "Person search",
     "description":  "Person search",
-    "capturedFrom":  "https://nclouse-prod.operations.dynamics.com",
+    "capturedFrom":  "https://contoso-prod.operations.dynamics.com",
     "capturedAt":  "2026-09-05T17:43:19Z",
     "capturedBy":  "Export-TemplateDefinition.ps1 1.0",
     "lines":  [
@@ -25,7 +25,7 @@
                       "entityCategory":  "Master"
                   },
                   {
-                      "entity":  "Party contacts",
+                      "entity":  "Party contacts V2",
                       "sysModule":  "GAB",
                       "tags":  "GAB",
                       "entityCategory":  "Master"
@@ -577,7 +577,7 @@
                       "entityCategory":  "Master"
                   },
                   {
-                      "entity":  "Project grants",
+                      "entity":  "Project grants V2",
                       "sysModule":  "ProjectManagementAndAccounting",
                       "tags":  "Grants master",
                       "entityCategory":  "Master"
@@ -601,7 +601,7 @@
                       "entityCategory":  "Transaction"
                   },
                   {
-                      "entity":  "Benefits plan employee",
+                      "entity":  "Benefits plan employee V2",
                       "sysModule":  "HRM",
                       "tags":  "Worker benefits",
                       "entityCategory":  "Transaction"

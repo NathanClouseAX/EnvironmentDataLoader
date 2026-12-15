@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "entity": "Documents attached",
+  "targetEntity": "DocumentsAttachedEntity",
+  "collection": "DocumentsAttached",
+  "environment": "contoso-test",
+  "environmentUrl": "https://contoso-test.sandbox.operations.dynamics.com",
+  "legalEntity": "USMF",
+  "companySpecific": true,
+  "keyFields": [
+    "DocumentId"
+  ],
+  "pulledAt": "2026-11-01T10:00:00Z",
+  "elapsedSeconds": 0.5,
+  "recordCount": 1,
+  "truncated": false,
+  "entityCategory": "Document",
+  "fields": [
+    "DocumentId",
+    "Name"
+  ],
+  "records": [
+    {
+      "DocumentId": "D1",
+      "Name": "Contract"
+    }
+  ]
+}

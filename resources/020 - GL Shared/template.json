@@ -2,7 +2,7 @@
     "schemaVersion":  1,
     "templateId":  "020 - GL Shared",
     "description":  "General ledger shared",
-    "capturedFrom":  "https://nclouse-prod.operations.dynamics.com",
+    "capturedFrom":  "https://contoso-prod.operations.dynamics.com",
     "capturedAt":  "2026-09-05T17:43:19Z",
     "capturedBy":  "Export-TemplateDefinition.ps1 1.0",
     "lines":  [
@@ -85,13 +85,13 @@
                       "entityCategory":  "Master"
                   },
                   {
-                      "entity":  "Consolidation groups and accounts",
+                      "entity":  "Consolidation main accounts",
                       "sysModule":  "GeneralLedger",
                       "tags":  "Chart of accounts shared",
                       "entityCategory":  "Master"
                   },
                   {
-                      "entity":  "Number sequence code",
+                      "entity":  "Number sequence code V2",
                       "sysModule":  "SystemAdministration",
                       "tags":  "Number sequences",
                       "entityCategory":  "Reference"
@@ -103,7 +103,7 @@
                       "entityCategory":  "Master"
                   },
                   {
-                      "entity":  "Number sequence references",
+                      "entity":  "Number sequence references V2",
                       "sysModule":  "SystemAdministration",
                       "tags":  "Number sequences",
                       "entityCategory":  "Master"

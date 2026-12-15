@@ -2,7 +2,7 @@
     "schemaVersion":  1,
     "templateId":  "400 - Warehouse management",
     "description":  "Warehouse management",
-    "capturedFrom":  "https://nclouse-prod.operations.dynamics.com",
+    "capturedFrom":  "https://contoso-prod.operations.dynamics.com",
     "capturedAt":  "2026-09-05T17:43:19Z",
     "capturedBy":  "Export-TemplateDefinition.ps1 1.0",
     "lines":  [
@@ -55,7 +55,7 @@
                       "entityCategory":  "Reference"
                   },
                   {
-                      "entity":  "Labor standards",
+                      "entity":  "Labor standards V2",
                       "sysModule":  "WMS",
                       "tags":  "Warehouse setup",
                       "entityCategory":  "Reference"
@@ -211,7 +211,7 @@
                       "entityCategory":  "Master"
                   },
                   {
-                      "entity":  "Wave filters V2",
+                      "entity":  "Wave filters V3",
                       "sysModule":  "WMS",
                       "tags":  "Setup",
                       "entityCategory":  "Reference"
@@ -331,13 +331,13 @@
                       "entityCategory":  "Reference"
                   },
                   {
-                      "entity":  "Warehouse work template V2",
+                      "entity":  "Warehouse work template V3",
                       "sysModule":  "WMS",
                       "tags":  "Warehouse work",
                       "entityCategory":  "Master"
                   },
                   {
-                      "entity":  "Cycle counting thresholds",
+                      "entity":  "Cycle counting thresholds V2",
                       "sysModule":  "WMS",
                       "tags":  "Setup",
                       "entityCategory":  "Reference"
@@ -391,7 +391,7 @@
                       "entityCategory":  "Reference"
                   },
                   {
-                      "entity":  "Warehouse replenishment template lines",
+                      "entity":  "Warehouse replenishment template lines V2",
                       "sysModule":  "WMS",
                       "tags":  "Replenishment",
                       "entityCategory":  "Master"
@@ -433,7 +433,7 @@
                       "entityCategory":  "Reference"
                   },
                   {
-                      "entity":  "Cycle counting plan product selections",
+                      "entity":  "Cycle counting plan product selections V2",
                       "sysModule":  "WMS",
                       "tags":  "Setup",
                       "entityCategory":  "Reference"
@@ -445,7 +445,7 @@
                       "entityCategory":  "Reference"
                   },
                   {
-                      "entity":  "Warehouse mobile device menu item V3",
+                      "entity":  "Warehouse mobile device menu item V4",
                       "sysModule":  "WMS",
                       "tags":  "Mobile",
                       "entityCategory":  "Master"
@@ -571,13 +571,13 @@
                       "entityCategory":  "Master"
                   },
                   {
-                      "entity":  "Warehouse location directives V2",
+                      "entity":  "Warehouse location directives V3",
                       "sysModule":  "WMS",
                       "tags":  "Location directive",
                       "entityCategory":  "Master"
                   },
                   {
-                      "entity":  "Warehouse wave templates V3",
+                      "entity":  "Warehouse wave templates V4",
                       "sysModule":  "WMS",
                       "tags":  "Wave",
                       "entityCategory":  "Master"
@@ -589,7 +589,7 @@
                       "entityCategory":  "Parameters"
                   },
                   {
-                      "entity":  "Warehouse stocking limits",
+                      "entity":  "Warehouse stocking limits V2",
                       "sysModule":  "WMS",
                       "tags":  "Setup",
                       "entityCategory":  "Master"
@@ -625,7 +625,7 @@
                       "entityCategory":  "Master"
                   },
                   {
-                      "entity":  "Warehouse location directive line actions V2",
+                      "entity":  "Warehouse location directive line actions V3",
                       "sysModule":  "WMS",
                       "tags":  "Location directive",
                       "entityCategory":  "Master"
@@ -643,7 +643,7 @@
                       "entityCategory":  "Master"
                   },
                   {
-                      "entity":  "Return order document routings V2",
+                      "entity":  "Return order document routings V3",
                       "sysModule":  "WMS",
                       "tags":  "Setup",
                       "entityCategory":  "Reference"
@@ -655,7 +655,7 @@
                       "entityCategory":  "Master"
                   },
                   {
-                      "entity":  "Purchase order document routings V2",
+                      "entity":  "Purchase order document routings V3",
                       "sysModule":  "WMS",
                       "tags":  "Setup",
                       "entityCategory":  "Reference"
@@ -667,7 +667,7 @@
                       "entityCategory":  "Reference"
                   },
                   {
-                      "entity":  "Sales order document routings V2",
+                      "entity":  "Sales order document routings V3",
                       "sysModule":  "WMS",
                       "tags":  "Setup",
                       "entityCategory":  "Reference"

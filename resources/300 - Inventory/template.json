@@ -2,7 +2,7 @@
     "schemaVersion":  1,
     "templateId":  "300 - Inventory",
     "description":  "Inventory",
-    "capturedFrom":  "https://nclouse-prod.operations.dynamics.com",
+    "capturedFrom":  "https://contoso-prod.operations.dynamics.com",
     "capturedAt":  "2026-09-05T17:43:19Z",
     "capturedBy":  "Export-TemplateDefinition.ps1 1.0",
     "lines":  [
@@ -187,7 +187,7 @@
                       "entityCategory":  "Reference"
                   },
                   {
-                      "entity":  "Tracking number groups",
+                      "entity":  "Tracking number groups V2 entity",
                       "sysModule":  "InventoryAndWarehouseManagement",
                       "tags":  "Group setup",
                       "entityCategory":  "Master"

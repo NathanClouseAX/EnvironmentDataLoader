@@ -2,7 +2,7 @@
     "schemaVersion":  1,
     "templateId":  "330 - Sales and marketing",
     "description":  "Sales and marketing",
-    "capturedFrom":  "https://nclouse-prod.operations.dynamics.com",
+    "capturedFrom":  "https://contoso-prod.operations.dynamics.com",
     "capturedAt":  "2026-09-05T17:43:19Z",
     "capturedBy":  "Export-TemplateDefinition.ps1 1.0",
     "lines":  [
@@ -581,6 +581,18 @@
                       "sysModule":  "SalesAndMarketing",
                       "tags":  "Leads",
                       "entityCategory":  "Master"
+                  },
+                  {
+                      "entity":  "Sales agreement headers",
+                      "sysModule":  "SalesAndMarketing",
+                      "tags":  "Sales agreements",
+                      "entityCategory":  "Document"
+                  },
+                  {
+                      "entity":  "Sales agreement lines",
+                      "sysModule":  "SalesAndMarketing",
+                      "tags":  "Sales agreements",
+                      "entityCategory":  "Document"
                   }
               ]
 }

@@ -13,6 +13,8 @@
         Write-DmfEntitySnapshot    -- write the entity file (sorted, atomic)
         Read-DmfEntitySnapshot     -- read an entity file back (used by the diff)
         Read-DmfPullIndex / Write-DmfPullIndex / Set-DmfPullIndexEntry
+        Get-DmfPullSource / Assert-DmfPullSource  -- OData pull or converted DMF packages
+        Test-DmfEntityDisabledError              -- a read refused because the entity has no tables
 
     Entity file (<Entity label>.json): an envelope -- schemaVersion, entity,
     targetEntity, collection, environment, environmentUrl, legalEntity,
@@ -189,6 +191,8 @@ function Read-DmfEntitySnapshot {
         PulledAt        = $pulledAt
         RecordCount     = [int](& $get 'recordCount' 0)
         Truncated       = [bool](& $get 'truncated' $false)
+        Source          = & $get 'source' $null
+        SingleRecord    = [bool](& $get 'singleRecord' $false)
         Fields          = @(& $get 'fields' @())
         Records         = @(& $get 'records' @())
     }
@@ -253,6 +257,65 @@ function Set-DmfPullIndexEntry {
         if ($old.Contains('file') -and -not $File) { $entry.file = $old['file'] }
     }
     $Index.entities[$EntityName] = $entry
+}
+
+
+function Test-DmfEntityDisabledError {
+    <#
+    .SYNOPSIS  True when a read failed because the entity has no tables in this environment.
+    .DESCRIPTION
+        An entity whose configuration key is turned off still answers on
+        OData, but every read fails with "An empty SQL statement descriptor
+        list has been encountered": none of its tables exist.  That is the
+        environment's setup, not a failed pull.
+    .OUTPUTS   [bool]
+    #>
+    param([AllowEmptyString()][string]$Message)
+    return ($Message -like '*empty SQL statement descriptor list*')
+}
+
+
+function Get-DmfPullSource {
+    <#
+    .SYNOPSIS  What a snapshot folder holds, from its pull index.
+    .DESCRIPTION
+        An entry marked source = 'dmf-package' came from ConvertFrom-DmfPackage;
+        any other entry from an OData pull (older OData runs wrote no source).
+    .OUTPUTS   [string]  'dmf-package', 'odata', 'mixed', or $null for an empty index.
+    #>
+    param([Parameter(Mandatory)]$Index)
+    $dmf = 0; $odata = 0
+    foreach ($name in @($Index.entities.Keys)) {
+        $e = $Index.entities[$name]
+        if ($e.Contains('source') -and [string]$e['source'] -eq 'dmf-package') { $dmf++ } else { $odata++ }
+    }
+    if ($dmf -gt 0 -and $odata -gt 0) { return 'mixed' }
+    if ($dmf -gt 0)   { return 'dmf-package' }
+    if ($odata -gt 0) { return 'odata' }
+    return $null
+}
+
+
+function Assert-DmfPullSource {
+    <#
+    .SYNOPSIS  Stops a run that would write one kind of snapshot into a folder holding the other.
+    .DESCRIPTION
+        OData pulls and converted DMF packages use the same file names
+        (<Entity>.json), so writing one over the other silently mixes them and
+        a comparison then reads both.  Throws when -Folder already holds the
+        other kind; a missing, empty or same-kind folder passes.
+    #>
+    param(
+        [Parameter(Mandatory)]$Index,
+        [Parameter(Mandatory)][string]$Folder,
+        [Parameter(Mandatory)][ValidateSet('dmf-package', 'odata')][string]$Source,
+        [Parameter(Mandatory)][string]$PathParameter
+    )
+    $existing = Get-DmfPullSource -Index $Index
+    if ($null -eq $existing -or $existing -eq $Source) { return }
+    $label = @{ 'dmf-package' = 'converted DMF packages'; 'odata' = 'OData pulls'; 'mixed' = 'both OData pulls and converted DMF packages' }
+    throw ("'$Folder' already holds snapshots from $($label[$existing]); writing $($label[$Source]) there would mix the two, " +
+           "and a comparison would read both.  Write to another folder with $PathParameter, or delete this folder first.")
 }
 
 
